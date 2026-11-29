@@ -16,14 +16,14 @@ const I18N = {
     "hero.mBlocks": "方块 / 状态注册",
     "hero.mRt": "9,000 区块随机刻中位",
     "banner.title": "透明验证边界",
-    "banner.body": "TuffMC 当前仍处于 Pre-Alpha 阶段，暂不适合替代正式生存服。本页所有结论均严格区分「26.1 源码对照」「C++ CTest 回归」与「真实 26.1 JVM 服务端差分」；未运行真服逐刻差分的系统不声称原版完全等价。",
+    "banner.body": "TuffMC 当前仍处于 Pre-Alpha 阶段，暂不适合替代正式生存服。本页所有条目均经源码逐项核查，并严格区分「26.1 源码对照」「C++ CTest 回归」与「真实 26.1 JVM 服务端差分」；未运行真服逐刻差分的系统不声称原版完全等价。",
     "tracker.heading": "功能实现追踪",
-    "tracker.sub": "清晰列出每个子系统已实现的能力、明确的未实现项（TODO）以及当前验证等级。",
+    "tracker.sub": "基于最新 C++ 源码核查，所有模块仅使用三种明确状态：完成、完成但未经过充分测试、未完成。",
     "tracker.fAll": "全部",
-    "tracker.fDone": "核心已落地",
-    "tracker.fPartial": "部分实现",
-    "tracker.fTodo": "规划 / 未开始",
-    "tracker.search": "搜索模块、功能或 TODO...",
+    "tracker.fDone": "完成",
+    "tracker.fUntested": "完成但未经过充分测试",
+    "tracker.fIncomplete": "未完成",
+    "tracker.search": "搜索模块、功能或未完成项...",
     "bench.heading": "实测性能基准",
     "bench.sub": "全部为仓库内置基准程序的实机复现数据（13th Gen Intel Core i9-13980HX · Release + jemalloc）。以下为各独立子系统基准，不代表完整多人生存服综合负载。",
     "bench.tickTitle": "关键子系统每刻中位耗时 vs 50 ms（20 TPS 预算）",
@@ -38,7 +38,7 @@ const I18N = {
     "bench.colWorkload": "工作负载",
     "bench.colMetric": "核心指标",
     "bench.colEnv": "环境与复现目标",
-    "roadmap.heading": "项目目标与阶段进度",
+    "roadmap.heading": "项目目标与当前进度",
     "roadmap.sub": "TuffMC 的长期目标是成为完整、可对照验证的 C++20 版 Minecraft 26.1 服务端。",
     "arch.heading": "核心架构原则",
     "arch.sub": "既要逐刻复刻原版 26.1 语义（包括更新顺序与边界特性），又要保持现代 C++20 的缓存友好与并发扩展能力。",
@@ -55,10 +55,10 @@ const I18N = {
     "footer.compat": "兼容性边界",
     "footer.plan": "路线图",
     "label.impl": "已实现",
-    "label.gap": "未实现 / TODO",
-    "status.done": "核心已落地",
-    "status.partial": "部分实现",
-    "status.todo": "规划中",
+    "label.gap": "仍待补齐",
+    "status.done": "完成",
+    "status.untested": "完成但未经过充分测试",
+    "status.incomplete": "未完成",
     "budget.note": "柱长按 50 ms（20 TPS 预算上限）归一化显示；微秒级子系统以最小可见宽度展示。"
   },
   en: {
@@ -78,14 +78,14 @@ const I18N = {
     "hero.mBlocks": "Blocks / BlockStates",
     "hero.mRt": "9,000-Chunk RandomTick",
     "banner.title": "Honest Verification Boundaries",
-    "banner.body": "TuffMC is pre-alpha and not yet a production server replacement. Every claim distinguishes 26.1 Java source parity, 102 C++ CTest suites, and live 26.1 JVM differential tests; subsystems without live differential runs are never claimed vanilla-equivalent.",
+    "banner.body": "TuffMC is pre-alpha and not yet a production server replacement. Every entry below is audited against the C++ codebase and strictly distinguishes 26.1 Java source parity, 102 CTest suites, and live 26.1 JVM differential runs.",
     "tracker.heading": "Implementation Tracker",
-    "tracker.sub": "Clear breakdown of what works today, explicit unimplemented TODOs, and verification tiers for every core subsystem.",
+    "tracker.sub": "Audited directly against the C++ codebase using three explicit statuses: Complete, Complete (Needs Testing), and Incomplete.",
     "tracker.fAll": "All",
-    "tracker.fDone": "Core Complete",
-    "tracker.fPartial": "In Progress",
-    "tracker.fTodo": "Planned / TODO",
-    "tracker.search": "Search modules, features, or TODOs...",
+    "tracker.fDone": "Complete",
+    "tracker.fUntested": "Complete (Needs Testing)",
+    "tracker.fIncomplete": "Incomplete",
+    "tracker.search": "Search modules, features, or gaps...",
     "bench.heading": "Measured Benchmarks",
     "bench.sub": "Reproducible runs from built-in benchmark targets (13th Gen Intel Core i9-13980HX · Release + jemalloc). Subsystem benchmarks do not represent full live-multiplayer workloads.",
     "bench.tickTitle": "Median Tick Latency vs 50 ms (20 TPS Budget)",
@@ -117,10 +117,10 @@ const I18N = {
     "footer.compat": "Compatibility",
     "footer.plan": "Roadmap",
     "label.impl": "Implemented",
-    "label.gap": "Missing / TODO",
-    "status.done": "Core Complete",
-    "status.partial": "In Progress",
-    "status.todo": "Planned",
+    "label.gap": "Remaining Gaps",
+    "status.done": "Complete",
+    "status.untested": "Complete (Needs Testing)",
+    "status.incomplete": "Incomplete",
     "budget.note": "Bars are scaled against the 50 ms (20 TPS) tick budget; sub-millisecond workloads show a minimum visible bar."
   }
 };
@@ -129,30 +129,30 @@ const TRACKER_ITEMS = [
   {
     status: "done",
     zh: {
-      title: "方块、红石、活塞与随机刻",
-      impl: "1,168 方块 / 29,873 状态注册与全量静态形状/光学表；严格分离 neighborChanged / updateShape / 计划刻（65,536 上限）；活塞 12 格上限、准连接、粘液蜂蜜分离、短脉冲丢块与地毯复制；全量随机刻（含树叶衰减、眼球花、铜氧化、作物/树苗）。",
-      gap: "LevelEvent / 方块音效与粒子（Batch 11）；实验性红石规则；535 个尚未完成完整审计标记的复杂方块细节。",
-      verify: "源码对照 + CTest + 26.1 真服差分（地毯复制等）"
+      title: "红石、活塞、随机刻与核心刻流水线",
+      impl: "严格分阶段的 8 步刻流水线；全量 1,168 方块 / 29,873 状态静态形状与光学元数据；严格分离 neighborChanged / updateShape / 计划刻（65,536 上限）；活塞 12 格上限、准连接、粘液蜂蜜分离、短脉冲丢块与地毯复制；全量随机刻（含树叶衰减、眼球花、铜氧化、作物与树苗）。",
+      gap: "实验性红石规则尚未接入；全量方块中有 633 个完成逐项审计支持，其余 535 个长尾方块细节待补齐。",
+      verify: "源码对照 + CTest + 核心红石 26.1 真服差分"
     },
     en: {
-      title: "Blocks, Redstone, Pistons & Random Ticks",
-      impl: "1,168 blocks / 29,873 states with full static shapes & optical metadata; strictly separated neighborChanged / updateShape / scheduled ticks (65,536 cap); pistons (12-block limit, QC, slime/honey, short-pulse drop, carpet duping); full random ticks (leaf decay, eyeblossom, copper weathering, crops/trees).",
-      gap: "LevelEvent / sounds / particles (Batch 11); experimental redstone rules; remaining 535 unaudited complex block details.",
-      verify: "Source Parity + CTest + 26.1 Diff (carpet dupe)"
+      title: "Redstone, Pistons, Random Ticks & Core Tick Pipeline",
+      impl: "Strict 8-stage ServerLevel.tick pipeline; all 1,168 blocks / 29,873 states with static shapes & optical metadata; separated neighborChanged / updateShape / scheduled ticks (65,536 cap); pistons (12-block limit, QC, slime/honey, short-pulse drop, carpet duping); full random ticks (leaf decay, eyeblossom, copper weathering, crops/trees).",
+      gap: "Experimental redstone rules not implemented; 633/1,168 blocks audited as supported, with 535 long-tail block details remaining.",
+      verify: "Source Parity + CTest + Core 26.1 Diff"
     }
   },
   {
     status: "done",
     zh: {
-      title: "BlockEvent & GameEvent + 幽匿系统",
-      impl: "全量 26.1 BlockEvent（活塞、音符盒、箱子/陷阱箱、潜影盒、饰纹陶罐、钟、末影箱、刷怪笼、末地折跃门）；全部 60 项 GameEvent / 5 标签、区段 GameEventDispatcher、VibrationSystem（6 射线 DDA 羊毛遮挡、潜行减震、3×3 区块门控）、四个幽匿方块/实体、紫水晶共振、SculkSpreader 与 WardenSpawnTracker。",
-      gap: "Warden 实体本体、SPAWN_WARDENS 规则、振动粒子包、进度触发器与 7 项未建模实体事件（Step/Swim/Splash/Flap/ElytraGlide/InstrumentPlay/LightningStrike）。",
+      title: "BlockEvent、GameEvent 与幽匿振动系统",
+      impl: "全量 26.1 BlockEvent（活塞、音符盒、箱子/陷阱箱、潜影盒、饰纹陶罐、钟、末影箱、刷怪笼、末地折跃门）；全部 60 项 GameEvent / 5 标签、区段 GameEventDispatcher、VibrationSystem（6 射线 DDA 羊毛遮挡、潜行减震、3×3 区块门控）、四个幽匿方块与方块实体、紫水晶共振、SculkSpreader 与 WardenSpawnTracker。",
+      gap: "Warden 实体本体、振动粒子发包、进度触发器与 7 项尚未建模的实体移动/乐器类 GameEvent。",
       verify: "源码对照 + game_event / sculk_blocks CTest"
     },
     en: {
-      title: "BlockEvent, GameEvent & Sculk System",
+      title: "BlockEvent, GameEvent & Sculk Vibration System",
       impl: "All 26.1 BlockEvents (pistons, note blocks, chests, shulker boxes, decorated pots, bells, ender chests, spawners, end gateways); all 60 GameEvents & 5 tags, section GameEventDispatcher, VibrationSystem (6-ray DDA wool occlusion, sneaking/dampening, 3×3 chunk gate), 4 Sculk blocks/BEs, Amethyst resonance, SculkSpreader, WardenSpawnTracker.",
-      gap: "Warden entity itself, SPAWN_WARDENS gamerule, vibration particle packets, advancement triggers, and 7 unmodeled entity GameEvents.",
+      gap: "Warden entity itself, vibration particle packets, advancement triggers, and 7 unmodeled movement/instrument GameEvents.",
       verify: "Source Parity + game_event / sculk_blocks CTest"
     }
   },
@@ -160,120 +160,180 @@ const TRACKER_ITEMS = [
     status: "done",
     zh: {
       title: "双光层异步光照引擎（LightService）",
-      impl: "独立后台线程串行计算方块光与天空光传播、4-bit 压缩快照、无锁 SPSC 交接、零几何镜像直读 World 区段、Anvil 光照层读写与协议 775 初始/增量光照包。",
-      gap: "多维度独立光学实例隔离；L-4 终期整图真服逐格差分验收。",
+      impl: "按维度独立的后台光照线程，串行计算方块光与天空光传播、4-bit 压缩快照、无锁 SPSC 交接、零几何镜像直读 World 区段、Anvil 光照层持久化与协议 775 初包/增量光照包。",
+      gap: "整图规模的真实 26.1 JVM 服务端逐格差分验收尚未覆盖全部边缘地形。",
       verify: "源码对照 + light / sky_light_differential CTest"
     },
     en: {
       title: "Dual-Layer Async Lighting (LightService)",
-      impl: "Dedicated background worker for BlockLight & SkyLight propagation, 4-bit nibble snapshots, lock-free SPSC handoff, zero geometry mirror (direct chunk reads), Anvil light persistence, and Protocol 775 initial/delta light packets.",
-      gap: "Per-dimension isolated optical tables; full-map live 26.1 differential verification.",
+      impl: "Per-dimension dedicated background lighting thread for BlockLight & SkyLight propagation, 4-bit nibble snapshots, lock-free SPSC handoff, zero geometry mirror (direct chunk reads), Anvil light persistence, and Protocol 775 initial/delta light packets.",
+      gap: "Full-world live 26.1 JVM cell-by-cell differential verification across all terrain edge cases.",
       verify: "Source Parity + light / sky_light_differential CTest"
     }
   },
   {
     status: "done",
     zh: {
-      title: "流体模拟（水与岩浆）",
-      impl: "Fluid / FluidState / FluidTags、独立 fluid_ticks 计划刻队列、FlowingFluid 传播与坡度算法、黑曜石/圆石/玄武岩反应、含水宿主（铁轨/墙/珊瑚扇/半砖）与 Anvil/Litematic 导入。",
-      gap: "流体对实体的推流力；F-9a / F-9b 全量真服边界补证与同阶段性能对跑。",
-      verify: "源码对照 + CTest + 核心用例 26.1 真服差分"
+      title: "加载票传播与 Anvil 持久化",
+      impl: "TicketSourceManager（Full=33 / BlockTicking=32 / EntityTicking=31）、玩家视距/强加载/传送门/末影珍珠票；WorldChunkManager 异步读写 Anvil region/*.mca 与 entities/*.mca，以及 level.dat（原子写回 + level.dat_old）、world_clocks.dat、game_rules.dat 与持久票 chunks.dat。",
+      gap: "poi/*.mca 编解码已具备但尚未接入异步挂载写回；缺少通用旧版本存档迁移（DataFixer）与跨 region 崩溃事务原子性。",
+      verify: "源码对照 + tickets / storage / world_clock CTest"
     },
     en: {
-      title: "Fluids (Water & Lava)",
-      impl: "Fluid/FluidState/FluidTags, dedicated fluid_ticks queue, FlowingFluid spread & slope solver, obsidian/cobblestone/basalt reactions, waterlogged hosts, and Anvil/Litematic tick import.",
-      gap: "Fluid push forces on entities; remaining F-9a/F-9b live 26.1 parity & matched-stage performance runs.",
-      verify: "Source Parity + CTest + Core 26.1 Diff"
+      title: "Chunk Tickets & Anvil Persistence",
+      impl: "TicketSourceManager (33/32/31 levels), player/force-load/portal/ender-pearl tickets; async WorldChunkManager Anvil region/*.mca & entities/*.mca read/write, plus atomic level.dat (+ level.dat_old), world_clocks.dat, game_rules.dat, and persistent chunks.dat.",
+      gap: "poi/*.mca codec exists but async mount/reconcile/save is not yet wired; no general DataFixer or cross-region crash atomicity.",
+      verify: "Source Parity + tickets / storage / world_clock CTest"
     }
   },
   {
-    status: "partial",
+    status: "done",
     zh: {
-      title: "并行世界生成（WorldGenScheduler）",
-      impl: "26.1 噪声路由、密度函数、多噪声生物群系源、地表规则、雕刻器、结构与地物、多线程 DAG 调度器、FULL 安装进 World、34..44 缓存推进及异步光照衔接。",
-      gap: "部分结构/地物、生成期方块实体与 SPAWN 初始生物全量真服同种逐区块差分；生成器邻居视图仅读磁盘。",
-      verify: "源码对照 + 11 项 worldgen_* CTest"
+      title: "简单实体、载具骑乘、生物 AI 与自然刷怪",
+      impl: "物品、经验球、TNT、下落方块、4 种矿车、船、投射物、盔甲架；载具骑乘（startRiding/stopRiding、划船与矿车控制）及实体软挤压与拥挤伤害（maxEntityCramming）；65/88 种生物支持（含潜影贝、猪灵交易、村民日程）、寻路、GoalSelector/Brain AI、自然与自定义刷怪器。",
+      gap: "剩余 23 种生物（含 Warden、末影龙、凋灵、远古守卫者、唤魔者、旋风人、嘎枝、悦灵、蜜蜂等）暂未实装。",
+      verify: "源码对照 + 18 项 entity / AI / spawning CTest"
     },
     en: {
-      title: "Parallel World Generation (WorldGenScheduler)",
-      impl: "26.1 noise router, density functions, multi-noise biome source, surface rules, carvers, structures/features, multithreaded DAG scheduler, FULL chunk install, and async light handoff.",
-      gap: "Remaining structures/features, generation-time block entities, full seed-for-seed live 26.1 chunk parity; neighbor views read disk only.",
-      verify: "Source Parity + 11 worldgen_* CTests"
-    }
-  },
-  {
-    status: "partial",
-    zh: {
-      title: "加载票、Anvil 存档与多维度",
-      impl: "TicketSourceManager（Full=33 / BlockTicking=32 / EntityTicking=31）、WorldChunkManager 异步读写 Anvil .mca、ServerWorldSet 多维度、21 种 POI 与 poi/*.mca、下界传送门识别与跨维传送。",
-      gap: "通用 DataFixer、跨 region 崩溃原子性、传送门目标区未加载时自动加载建门、末地传送门完整跨维流程。",
-      verify: "源码对照 + tickets / storage / poi / portal CTest"
-    },
-    en: {
-      title: "Chunk Tickets, Anvil Storage & Multi-Dimension",
-      impl: "TicketSourceManager (33/32/31 levels), async WorldChunkManager Anvil .mca read/write, ServerWorldSet multi-dimension, 21 POI types & poi/*.mca, Nether portal detection & cross-dim teleport.",
-      gap: "General DataFixer, cross-region crash atomicity, auto-loading unloaded portal targets, full End portal flow.",
-      verify: "Source Parity + tickets / storage / poi / portal CTest"
-    }
-  },
-  {
-    status: "partial",
-    zh: {
-      title: "实体、寻路、生物 AI 与自然刷怪",
-      impl: "简单实体（物品/经验球/TNT/下落方块/4 种矿车/船/投射物/盔甲架）、LivingEntity 属性与药水效果、寻路与 GoalSelector/Brain AI（牲畜/主世界/下界/末地/猪灵/村民）、自然刷怪与自定义刷怪器。",
-      gap: "Warden / 末影龙 / 凋灵等 Boss 实体、完整服务端玩家生存物理、载具骑乘与实体软挤压、全量 EntityEvent 常量表。",
-      verify: "源码对照 + 18 项 entity / ai / mob_spawning CTest"
-    },
-    en: {
-      title: "Entities, Pathfinding, Mob AI & Spawning",
-      impl: "Simple entities (items, XP orbs, TNT, falling blocks, 4 minecarts, boats, projectiles, armor stands), LivingEntity attributes & effects, pathfinding + GoalSelector/Brain AI (livestock, overworld/nether/end mobs, piglins, villagers), natural & custom spawners.",
-      gap: "Warden / Ender Dragon / Wither, full server-side survival player physics, passenger riding & soft pushing, full EntityEvent coverage.",
+      title: "Entities, Vehicle Riding, Mob AI & Natural Spawning",
+      impl: "Items, XP orbs, TNT, falling blocks, 4 minecarts, boats, projectiles, armor stands; riding (startRiding/stopRiding, boat & minecart control) and soft pushing / maxEntityCramming; 65/88 mobs supported (incl. Shulker, Piglin bartering, Villager schedules), pathfinding, GoalSelector/Brain AI, natural & custom spawners.",
+      gap: "23 remaining mobs (Warden, Ender Dragon, Wither, Elder Guardian, Evoker, Breeze, Creaking, Allay, Bee, etc.).",
       verify: "Source Parity + 18 entity / AI / spawning CTests"
     }
   },
   {
-    status: "partial",
+    status: "done",
     zh: {
-      title: "物品、战利品、配方、附魔与药水",
-      impl: "全量 1,506 物品与 207 标签、紧凑 ItemStack（≤32 B）与组件、1,085 张方块战利品表、核心合成/熔炼/切石/锻造配方、附魔与酿造、统一 NbtCodec<T> 接口。",
-      gap: "盾牌格挡、钓鱼竿、考古刷子、鞘翅滑翔、收纳袋、成书编辑与部分高级工作站/消耗品。",
-      verify: "源码对照 + item / loot / recipe / enchantment / potion CTest"
+      title: "物品、战利品表、配方、附魔与药水",
+      impl: "全量 1,506 物品与 207 标签、紧凑 ItemStack（≤32 B）与数据组件；1,085 张方块战利品表；核心合成/熔炼/切石/锻造配方；附魔、酿造、药水箭、滞留药水与效果云（AreaEffectCloud）、牛奶/蜂蜜/紫颂果/附魔金苹果、刷子考古与统一 NbtCodec<T>。",
+      gap: "盾牌格挡、钓鱼竿、鞘翅烟花加速、收纳袋、成书编辑、望远镜、山羊角、迷之炖菜/不祥之瓶效果及三叉戟激流/引雷/忠诚回飞。",
+      verify: "源码对照 + item / loot / recipe / enchant / potion CTest"
     },
     en: {
       title: "Items, Loot Tables, Recipes, Enchants & Potions",
-      impl: "All 1,506 items & 207 tags, compact ItemStack (<=32 B) with data components, 1,085 block loot tables, core crafting/smelting/stonecutting/smithing recipes, enchantments & brewing, unified NbtCodec<T>.",
-      gap: "Shield blocking, fishing rod, brush archaeology, elytra flight, bundles, writable books, and remaining special items.",
+      impl: "All 1,506 items & 207 tags, compact ItemStack (<=32 B) with data components; 1,085 block loot tables; core crafting/smelting/stonecutting/smithing recipes; enchantments, brewing, tipped arrows, lingering potions + AreaEffectCloud, milk/honey/chorus fruit/golden apples, archaeology brush, and unified NbtCodec<T>.",
+      gap: "Shield blocking, fishing rod, elytra firework boost, bundles, writable/written books, spyglass, goat horn, suspicious stew/ominous bottle effects, and trident riptide/channeling/loyalty return.",
       verify: "Source Parity + item / loot / recipe / enchant / potion CTest"
     }
   },
   {
-    status: "partial",
+    status: "untested",
     zh: {
-      title: "协议 775 服务端（tuff_server）与时间",
-      impl: "原生 TCP 服务端：离线登录、背压隔离 SPSC 写线程、区块与光照分批同步、方块放置/破坏、容器/工作站/交易菜单、实体追踪、World Clocks 持久化、/tick 与核心 /time。",
-      gap: "正版在线认证/加密、完整 HashedStack 组件流、音效/粒子广播、睡眠跳过夜晚、在线 /gamerule 修改与完整 Brigadier 命令树。",
-      verify: "源码对照 + protocol / backpressure CTest + 26.1 Codec 回读"
+      title: "流体传播、反应与实体推流",
+      impl: "水/岩浆独立 fluid_ticks 计划刻队列、FlowingFluid 坡度与传播算法、黑曜石/圆石/玄武岩反应、含水宿主、Anvil/Litematic 流体导入，以及基础实体/物品/经验球/玩家的流体推流计算（updateFluidHeightAndDoFluidPushing）。",
+      gap: "实体流体推流逻辑已接入但尚未补齐独立单元测试；复杂水力学边界与同负载性能对跑尚未完成全量 26.1 真服验证。",
+      verify: "源码对照 + 核心流体 CTest（实体推流待补单测）"
     },
     en: {
-      title: "Protocol 775 Server (tuff_server) & Time",
-      impl: "Native TCP server: offline login, backpressure-isolated SPSC writer thread, chunk & light batching, block edit, container/station/merchant menus, entity tracking, World Clocks persistence, /tick & core /time.",
-      gap: "Online auth & encryption, full HashedStack wire stream, sound/particle packets, sleep night-skip, online /gamerule mutation, full Brigadier command tree.",
-      verify: "Source Parity + protocol CTest + 26.1 Codec Round-Trip"
+      title: "Fluid Flow, Reactions & Entity Fluid Pushing",
+      impl: "Dedicated fluid_ticks queue, FlowingFluid slope & spread solver, obsidian/cobblestone/basalt reactions, waterlogged hosts, Anvil/Litematic import, plus entity/item/XP/player fluid pushing (updateFluidHeightAndDoFluidPushing).",
+      gap: "Entity fluid pushing has no dedicated unit tests yet; remaining complex edge cases and matched-load live 26.1 parity runs pending.",
+      verify: "Source Parity + Core Fluid CTest (push tests pending)"
     }
   },
   {
-    status: "todo",
+    status: "untested",
     zh: {
-      title: "LevelEvent / 音效粒子与插件扩展生态",
-      impl: "已在各方块与实体触发点预留标准 // TODO(Batch 11) 挂载点，且 tuff_core 与网络层解耦完毕。",
-      gap: "ClientboundLevelEventPacket / 音效 / 粒子统一广播管线、原版进度系统（CriteriaTriggers）、以及面向社区的原生插件/脚本 API。",
-      verify: "规划阶段"
+      title: "多维度与下界传送门跨维传送",
+      impl: "26.1 多维度容器（ServerWorldSet）、每维度独立世界/光照/时钟、21 种 POI 索引、下界传送门识别/建门/寻址、目标区块未加载时的同步按需加载建门（ensureAreaLoaded）及协议切维 respawn。",
+      gap: "跨维按需加载建门路径缺少独立单元测试；末地传送门与末地折跃门跨维目的地流程尚未实装。",
+      verify: "源码对照 + dimension / portal 集成测试"
     },
     en: {
-      title: "LevelEvent, Sounds/Particles & Plugin API",
-      impl: "Standardized // TODO(Batch 11) hook points placed across blocks/entities; tuff_core cleanly isolated from networking.",
-      gap: "Unified LevelEvent / sound / particle broadcast pipeline, vanilla advancements (CriteriaTriggers), and future native extension/plugin API.",
-      verify: "Planned"
+      title: "Multi-Dimension & Nether Portal Travel",
+      impl: "ServerWorldSet multi-dimension runtime, per-dimension world/lighting/clocks, 21 POI types, Nether portal detection/creation/lookup, on-demand chunk loading at unloaded destinations (ensureAreaLoaded), and protocol respawn.",
+      gap: "No dedicated unit test for ensureAreaLoaded yet; End Portal and End Gateway cross-dimension flows are not implemented.",
+      verify: "Source Parity + dimension / portal integration tests"
+    }
+  },
+  {
+    status: "untested",
+    zh: {
+      title: "世界时钟与核心服务端命令",
+      impl: "gameTime 持久化与 world_clocks.dat 读写；已注册 10 条核心命令：tick、time、difficulty、gamerule（支持在线修改并落盘）、gamemode、summon、weather、loot、enchant、effect。",
+      gap: "多场景与权限边界测试尚不充分；睡眠跳过夜晚事件尚未接入服务端主循环；/tp、/give、/setblock 与完整 Brigadier 选择器待补。",
+      verify: "源码对照 + command / world_clock 基础回归"
+    },
+    en: {
+      title: "World Clocks & Core Server Commands",
+      impl: "Persistent gameTime & world_clocks.dat; 10 registered commands: tick, time, difficulty, gamerule (online mutation + persistence), gamemode, summon, weather, loot, enchant, effect.",
+      gap: "Needs broader command/permission test coverage; sleep night-skip observer is not wired into the server loop; /tp, /give, /setblock & full Brigadier selectors pending.",
+      verify: "Source Parity + basic command / world_clock tests"
+    }
+  },
+  {
+    status: "untested",
+    zh: {
+      title: "协议 775 服务端与容器菜单（tuff_server）",
+      impl: "原生 TCP 服务端、离线登录、背压隔离 SPSC 写线程、区块与光照分批同步、实体追踪、方块放置/破坏，以及箱子、工作台、熔炉系、附魔台、酿造台与村民交易菜单。",
+      gap: "缺乏长期多玩家真实客户端联机压测；在线正版认证/加密/压缩、HashedStack 完整性校验，以及铁砧/切石机/锻造台/织布机/制图台/砂轮/合成器菜单尚未实现。",
+      verify: "26.1 Codec 回读 + protocol / backpressure CTest"
+    },
+    en: {
+      title: "Protocol 775 Server & Container Menus (tuff_server)",
+      impl: "Native TCP server, offline login, backpressure-isolated SPSC writer thread, chunk & light batching, entity tracking, block placement/breaking, plus chest, crafting, furnace family, enchanting, brewing, and merchant menus.",
+      gap: "Needs sustained real-client multiplayer testing; online auth/encryption/compression, HashedStack validation, and anvil/stonecutter/smithing/loom/cartography/grindstone/crafter menus are missing.",
+      verify: "26.1 Codec Round-Trip + protocol / backpressure CTest"
+    }
+  },
+  {
+    status: "incomplete",
+    zh: {
+      title: "并行世界生成（结构与生成期方块实体）",
+      impl: "26.1 噪声路由、密度函数、多噪声生物群系源、地表规则、雕刻器、多线程 DAG 调度器、SPAWN 阶段初始生物生成与异步光照衔接；已实现 4/16 种结构类型（拼图结构、埋藏的宝藏、雪屋、下界化石）与战利品箱生成。",
+      gap: "剩余 12 种结构类型未实现；生成期刷怪笼、可刷方块与蜂巢方块实体待补；生成器邻居视图仅读磁盘，全量同种子真服逐区块对比尚未完成。",
+      verify: "11 项 worldgen CTest（持续补齐结构中）"
+    },
+    en: {
+      title: "Parallel World Generation (Structures & Gen BlockEntities)",
+      impl: "26.1 noise router, density functions, multi-noise biome source, surface rules, carvers, multithreaded DAG scheduler, SPAWN initial mob spawning, and async light handoff; 4/16 structure types (Jigsaw, Buried Treasure, Igloo, Nether Fossil) and loot chests implemented.",
+      gap: "12 remaining structure types; generation-time Spawner, Brushable, and Beehive block entities; disk-only neighbor view and full seed-for-seed 26.1 parity.",
+      verify: "11 worldgen CTests (structures ongoing)"
+    }
+  },
+  {
+    status: "incomplete",
+    zh: {
+      title: "长尾方块实体与复杂方块交互",
+      impl: "49 种协议方块实体全部注册并无损保留 extraNbt，其中 33 种已完成具体逻辑（含箱子/漏斗/熔炉系、告示牌、讲台、钟、营火、蜂巢、幽匿四件套、雕纹书架、饰纹陶罐、可刷方块、铜傀儡雕像等）。",
+      gap: "16 种骨架方块实体逻辑待实装（信标、潮涌核心、刷怪笼、试炼刷怪笼、宝库、合成器、附魔台、嘎枝之心、命令方块、结构方块、拼图方块、阳光探测器、末地传送门/折跃门等）。",
+      verify: "block_entity / storage_block_entities CTest"
+    },
+    en: {
+      title: "Long-Tail BlockEntities & Complex Blocks",
+      impl: "All 49 protocol block entities registered with lossless extraNbt preservation; 33 concrete implementations (containers, hoppers, furnaces, signs, lectern, bell, campfire, beehive, 4 sculk BEs, chiseled bookshelf, decorated pot, brushable block, copper golem statue, etc.).",
+      gap: "16 skeleton block entities pending full behavior (Beacon, Conduit, MobSpawner, TrialSpawner, Vault, Crafter, EnchantingTable, CreakingHeart, CommandBlock, StructureBlock, Jigsaw, DaylightDetector, EndPortal/Gateway, etc.).",
+      verify: "block_entity / storage_block_entities CTest"
+    }
+  },
+  {
+    status: "incomplete",
+    zh: {
+      title: "服务端权威玩家物理与 Boss 实体",
+      impl: "玩家饥饿值、攻击、挖掘消耗、药水效果、背包同步与客户端位置上报处理已接入。",
+      gap: "服务端尚未对玩家移动包执行权威碰撞/重力校验；缺少爆炸对玩家击退、睡眠跳夜联动，以及 Warden、末影龙、凋灵、远古守卫者等 Boss 实体。",
+      verify: "player_entity / player_protocol CTest"
+    },
+    en: {
+      title: "Authoritative Player Physics & Boss Entities",
+      impl: "Player hunger, melee attacks, mining, potion effects, inventory sync, and client movement packet handling are wired.",
+      gap: "Server accepts client movement without authoritative collision/gravity validation; missing player explosion knockback, sleep night-skip wiring, and Boss entities (Warden, Ender Dragon, Wither, Elder Guardian).",
+      verify: "player_entity / player_protocol CTest"
+    }
+  },
+  {
+    status: "incomplete",
+    zh: {
+      title: "LevelEvent、音效粒子广播与扩展生态",
+      impl: "爆炸数据包已发送基础音效/粒子；tuff_core 已通过 WorldObservers 与网络层彻底解耦，并在核心方块/实体处预留触发点。",
+      gap: "通用 LevelEvent / 音效 / 粒子广播管线、原版进度触发器（CriteriaTriggers）、正版在线认证/加密与社区插件/脚本 API 尚未实现。",
+      verify: "架构预留阶段"
+    },
+    en: {
+      title: "LevelEvent, Audio/Particles & Extension Ecosystem",
+      impl: "Explosions emit basic sound/particle fields; tuff_core is cleanly decoupled from networking via WorldObservers with hook points in place.",
+      gap: "Unified LevelEvent / sound / particle broadcast pipeline, vanilla advancements (CriteriaTriggers), online auth/encryption, and native plugin/extension API.",
+      verify: "Architecture Ready / Not Started"
     }
   }
 ];
@@ -349,12 +409,12 @@ const BENCH_TABLE = [
 ];
 
 const ROADMAP = [
-  { pct: 95, zh: { title: "阶段 1 · 核心红石、流体与刻引擎", desc: "计划刻、邻居/形状更新链、活塞、流体传播与含水宿主已完成核心验收与关键真服差分。" }, en: { title: "Phase 1 · Redstone, Fluids & Tick Engine", desc: "Scheduled ticks, neighbor/shape chains, pistons, fluid flow & waterlogging core complete with key 26.1 diffs." } },
-  { pct: 90, zh: { title: "阶段 2 · 双光层异步光照引擎", desc: "BlockLight/SkyLight 后台线程、零镜像直读、Anvil 读写与协议 775 光照包均已上线，待补终期整图差分。" }, en: { title: "Phase 2 · Dual-Layer Async Lighting", desc: "BlockLight/SkyLight worker, zero-mirror reads, Anvil persistence & Protocol 775 packets landed; full-map diff pending." } },
-  { pct: 85, zh: { title: "阶段 3–4 · 加载票、Anvil 持久化与时钟", desc: "33/32/31 加载票、WorldChunkManager 异步写盘与 World Clocks 已落地；通用 DataFixer 与睡眠跳转待补。" }, en: { title: "Phase 3–4 · Tickets, Anvil & World Clocks", desc: "33/32/31 tickets, async WorldChunkManager & World Clocks landed; general DataFixer & sleep skip pending." } },
-  { pct: 80, zh: { title: "阶段 5–6 · 多维度、世界生成与刷怪", desc: "ServerWorldSet、POI/下界传送门、并行 WorldGenScheduler 与自然刷怪已落地；持续对齐结构与初始生物差分。" }, en: { title: "Phase 5–6 · Dimensions, WorldGen & Spawning", desc: "ServerWorldSet, POI/Nether portals, parallel WorldGenScheduler & natural spawner landed; structure/spawn parity ongoing." } },
-  { pct: 85, zh: { title: "阶段 7 · 统一 Codec、方块事件与幽匿", desc: "零虚表方块族模块化、NbtCodec<T>、全量 BlockEvent、60 项 GameEvent + VibrationSystem 与幽匿系列全部落地。" }, en: { title: "Phase 7 · Unified Codec, Events & Sculk", desc: "Modular blocks, NbtCodec<T>, full BlockEvent, all 60 GameEvents + VibrationSystem & Sculk blocks/spreader landed." } },
-  { pct: 35, zh: { title: "下一阶段 · 生存完整度、音效粒子与真服差分", desc: "推进 LevelEvent/音效粒子、Warden 与 Boss 实体、完整玩家生存物理、正版认证/加密以及自动化 26.1 JVM 差分流水线。" }, en: { title: "Next · Survival, Audio/Particles & Live Parity", desc: "LevelEvent/sounds/particles, Warden & Bosses, full survival player physics, online auth/encryption & automated 26.1 JVM diff." } }
+  { pct: 95, zh: { title: "红石、流体与刻引擎", desc: "计划刻、邻居/形状更新链、活塞、流体传播、含水宿主与实体推流均已落地，持续补齐长尾方块与真服差分。" }, en: { title: "Redstone, Fluids & Tick Engine", desc: "Scheduled ticks, neighbor/shape chains, pistons, fluid flow, waterlogging & entity pushing landed; long-tail blocks & live diffs ongoing." } },
+  { pct: 95, zh: { title: "双光层异步光照引擎", desc: "按维度独立的 BlockLight/SkyLight 后台线程、零镜像直读、Anvil 读写与协议 775 光照包均已上线。" }, en: { title: "Dual-Layer Async Lighting", desc: "Per-dimension BlockLight/SkyLight worker, zero-mirror reads, Anvil persistence & Protocol 775 packets are live." } },
+  { pct: 85, zh: { title: "加载票、Anvil 持久化与时钟", desc: "33/32/31 加载票、异步 Anvil 写盘、World Clocks 与在线 /gamerule 已落地；待补 poi/*.mca 异步挂载、DataFixer 与睡眠跳夜。" }, en: { title: "Tickets, Anvil & World Clocks", desc: "33/32/31 tickets, async Anvil writes, World Clocks & online /gamerule landed; async poi/*.mca, DataFixer & sleep skip pending." } },
+  { pct: 75, zh: { title: "多维度、世界生成与刷怪", desc: "ServerWorldSet、下界传送门按需加载建门、并行 WorldGenScheduler、SPAWN 初始刷怪与自然刷怪已落地；持续补齐剩余 12 种结构。" }, en: { title: "Dimensions, WorldGen & Spawning", desc: "ServerWorldSet, on-demand Nether portals, parallel WorldGenScheduler, SPAWN stage & natural spawning landed; 12 structure types remaining." } },
+  { pct: 90, zh: { title: "事件系统、幽匿与生物 AI", desc: "统一 NbtCodec<T>、全量 BlockEvent、60 项 GameEvent + 幽匿系统、载具骑乘、软挤压与 65/88 种生物 AI 均已落地。" }, en: { title: "Events, Sculk & Mob AI", desc: "Unified NbtCodec<T>, full BlockEvent, all 60 GameEvents + Sculk, riding, soft pushing & 65/88 mobs landed." } },
+  { pct: 35, zh: { title: "生存完整度、多人网络与音效粒子", desc: "推进 LevelEvent/音效粒子、权威玩家生存物理、Warden 与 Boss 实体、正版在线认证/加密、剩余工作站菜单及自动化真服差分。" }, en: { title: "Survival, Networking & Audio/Particles", desc: "LevelEvent/sounds/particles, authoritative player physics, Warden & Bosses, online auth/encryption, remaining station menus & live 26.1 diffs." } }
 ];
 
 const ARCH_CARDS = [
@@ -402,13 +462,13 @@ function applyStaticI18n() {
 }
 
 function renderTracker() {
-  const counts = { done: 0, partial: 0, todo: 0 };
+  const counts = { done: 0, untested: 0, incomplete: 0 };
   TRACKER_ITEMS.forEach((it) => { counts[it.status]++; });
 
   document.getElementById("trackerSummary").innerHTML = `
     <span class="summary-chip done">${t("status.done")}: ${counts.done}</span>
-    <span class="summary-chip partial">${t("status.partial")}: ${counts.partial}</span>
-    <span class="summary-chip todo">${t("status.todo")}: ${counts.todo}</span>
+    <span class="summary-chip untested">${t("status.untested")}: ${counts.untested}</span>
+    <span class="summary-chip incomplete">${t("status.incomplete")}: ${counts.incomplete}</span>
   `;
 
   const q = searchQuery.trim().toLowerCase();

@@ -94,7 +94,7 @@
         <div class="section-head">
           <div>
             <h2 data-i18n="tracker.heading">功能实现追踪</h2>
-            <p class="section-sub" data-i18n="tracker.sub">清晰列出每个子系统已实现的能力、明确的未实现项（TODO）以及当前验证等级。</p>
+            <p class="section-sub" data-i18n="tracker.sub">基于最新 C++ 源码核查，所有模块仅使用三种明确状态：完成、完成但未经过充分测试、未完成。</p>
           </div>
           <div class="tracker-summary" id="trackerSummary"></div>
         </div>
@@ -102,11 +102,11 @@
         <div class="tracker-controls">
           <div class="filter-pills" role="tablist">
             <button class="pill active" data-filter="all" data-i18n="tracker.fAll">全部</button>
-            <button class="pill" data-filter="done" data-i18n="tracker.fDone">核心已落地</button>
-            <button class="pill" data-filter="partial" data-i18n="tracker.fPartial">部分实现</button>
-            <button class="pill" data-filter="todo" data-i18n="tracker.fTodo">规划 / 未开始</button>
+            <button class="pill" data-filter="done" data-i18n="tracker.fDone">完成</button>
+            <button class="pill" data-filter="untested" data-i18n="tracker.fUntested">完成但未经过充分测试</button>
+            <button class="pill" data-filter="incomplete" data-i18n="tracker.fIncomplete">未完成</button>
           </div>
-          <input id="trackerSearch" class="search-input" type="search" placeholder="搜索模块、功能或 TODO..." data-i18n-placeholder="tracker.search" />
+          <input id="trackerSearch" class="search-input" type="search" placeholder="搜索模块、功能或未完成项..." data-i18n-placeholder="tracker.search" />
         </div>
 
         <div id="trackerGrid" class="tracker-grid"></div>
@@ -194,7 +194,7 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <h2 data-i18n="roadmap.heading">项目目标与阶段进度</h2>
+            <h2 data-i18n="roadmap.heading">项目目标与当前进度</h2>
             <p class="section-sub" data-i18n="roadmap.sub">TuffMC 的长期目标是成为完整、可对照验证的 C++20 版 Minecraft 26.1 服务端。</p>
           </div>
         </div>

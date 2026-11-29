@@ -281,8 +281,8 @@ code, pre { font-family: var(--font-mono); }
   background: var(--surface);
 }
 .summary-chip.done { color: var(--sculk); border-color: rgba(40, 211, 191, 0.35); background: var(--sculk-soft); }
-.summary-chip.partial { color: var(--amber); border-color: rgba(234, 179, 8, 0.35); background: var(--amber-soft); }
-.summary-chip.todo { color: var(--amethyst); border-color: rgba(162, 119, 255, 0.35); background: var(--amethyst-soft); }
+.summary-chip.untested { color: var(--amber); border-color: rgba(234, 179, 8, 0.35); background: var(--amber-soft); }
+.summary-chip.incomplete { color: var(--amethyst); border-color: rgba(162, 119, 255, 0.35); background: var(--amethyst-soft); }
 
 .tracker-controls {
   display: flex;
@@ -348,8 +348,8 @@ code, pre { font-family: var(--font-mono); }
   white-space: nowrap;
 }
 .badge.done { background: var(--sculk-soft); color: var(--sculk); border: 1px solid rgba(40, 211, 191, 0.32); }
-.badge.partial { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(234, 179, 8, 0.32); }
-.badge.todo { background: var(--amethyst-soft); color: var(--amethyst); border: 1px solid rgba(162, 119, 255, 0.32); }
+.badge.untested { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(234, 179, 8, 0.32); }
+.badge.incomplete { background: var(--amethyst-soft); color: var(--amethyst); border: 1px solid rgba(162, 119, 255, 0.32); }
 
 .tracker-lists { display: grid; gap: 8px; font-size: 0.88rem; }
 .tracker-row strong { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; display: block; margin-bottom: 3px; }
