@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="topFace" x1="64" y1="12" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8b9792"/>
+      <stop offset="100%" stop-color="#68736f"/>
+    </linearGradient>
+    <linearGradient id="leftFace" x1="16" y1="40" x2="64" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#55605c"/>
+      <stop offset="100%" stop-color="#3c4441"/>
+    </linearGradient>
+    <linearGradient id="rightFace" x1="112" y1="40" x2="64" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#454e4b"/>
+      <stop offset="100%" stop-color="#2c3331"/>
+    </linearGradient>
+    <linearGradient id="copperAccent" x1="40" y1="26" x2="88" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f0935b"/>
+      <stop offset="100%" stop-color="#c95f2c"/>
+    </linearGradient>
+    <linearGradient id="sculkGlow" x1="64" y1="54" x2="104" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38e4d0"/>
+      <stop offset="100%" stop-color="#17948c"/>
+    </linearGradient>
+  </defs>
+  <!-- Isometric Tuff Block -->
+  <polygon points="64,12 112,38 64,64 16,38" fill="url(#topFace)" stroke="#9aa6a1" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="16,38 64,64 64,116 16,90" fill="url(#leftFace)" stroke="#313936" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="112,38 64,64 64,116 112,90" fill="url(#rightFace)" stroke="#232927" stroke-width="2" stroke-linejoin="round"/>
+  <!-- Chiseled Tuff Brick Inlays -->
+  <polygon points="64,23 92,38 64,53 36,38" fill="none" stroke="url(#copperAccent)" stroke-width="3.5" stroke-linejoin="round"/>
+  <polygon points="64,31 77,38 64,45 51,38" fill="url(#copperAccent)"/>
+  <!-- Left carved lines -->
+  <path d="M26,54 L54,69 M26,70 L54,85 M26,86 L46,97" stroke="#76847f" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
+  <!-- Right sculk-cyan energy circuit -->
+  <path d="M74,69 L102,54 M74,85 L94,74 M88,77 L88,96" stroke="url(#sculkGlow)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="88" cy="96" r="3.5" fill="#38e4d0"/>
+</svg>

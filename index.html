@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TuffMC — Minecraft Java Edition 26.1 C++20 Server</title>
+  <meta name="description" content="TuffMC is a high-performance Minecraft Java Edition 26.1 (Protocol 775) server written from scratch in C++20." />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <img src="favicon.svg" alt="TuffMC" width="30" height="30" />
+        <span class="brand-name">TuffMC</span>
+        <span class="brand-tag">26.1 · C++20</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#tracker" data-i18n="nav.tracker">实现进度</a>
+        <a href="#benchmarks" data-i18n="nav.benchmarks">性能基准</a>
+        <a href="#roadmap" data-i18n="nav.roadmap">目标与路线</a>
+        <a href="#architecture" data-i18n="nav.architecture">架构设计</a>
+        <a href="#quickstart" data-i18n="nav.quickstart">快速开始</a>
+      </nav>
+      <div class="nav-actions">
+        <button id="langToggle" class="btn-ghost" type="button" aria-label="Toggle language">EN</button>
+        <a class="btn-primary btn-sm" href="https://github.com/Melationin/TuffMC" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="status-pill">
+            <span class="dot"></span>
+            <span data-i18n="hero.pill">Pre-Alpha · 积极开发中 · 对齐 Minecraft Java Edition 26.1（协议 775）</span>
+          </div>
+          <h1>
+            <span class="gradient-text">TuffMC</span><br />
+            <span class="hero-sub" data-i18n="hero.title">用 C++20 打造的原版对齐高性能 Minecraft 服务端</span>
+          </h1>
+          <p class="hero-desc" data-i18n="hero.desc">
+            从零编写、以只读 26.1 Java 源码为行为依据，坚持零虚表热路径数据布局、严格分阶段刻顺序、异步光照与多线程世界生成——在不牺牲原版红石与机制语义的前提下榨干现代硬件性能。
+          </p>
+          <div class="hero-cta">
+            <a href="#quickstart" class="btn-primary" data-i18n="hero.ctaStart">快速构建与运行</a>
+            <a href="#tracker" class="btn-secondary" data-i18n="hero.ctaTracker">查看功能追踪表</a>
+            <a href="https://github.com/Melationin/TuffMC" target="_blank" rel="noopener" class="btn-ghost" data-i18n="hero.ctaRepo">源码仓库 →</a>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="emblem-card">
+            <img src="favicon.svg" alt="TuffMC Emblem" class="hero-emblem" />
+            <div class="metric-grid">
+              <div class="metric-box">
+                <span class="metric-val">102 / 102</span>
+                <span class="metric-label" data-i18n="hero.mTests">CTest 回归通过</span>
+              </div>
+              <div class="metric-box">
+                <span class="metric-val">190.6</span>
+                <span class="metric-label" data-i18n="hero.mWorldgen">区块/秒（主世界生成）</span>
+              </div>
+              <div class="metric-box">
+                <span class="metric-val">1,168 / 29,873</span>
+                <span class="metric-label" data-i18n="hero.mBlocks">方块 / 状态注册</span>
+              </div>
+              <div class="metric-box">
+                <span class="metric-val">3.89 ms</span>
+                <span class="metric-label" data-i18n="hero.mRt">9,000 区块随机刻中位</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Honest Boundary Banner -->
+    <section class="container">
+      <div class="callout-banner">
+        <strong data-i18n="banner.title">透明验证边界</strong>
+        <span data-i18n="banner.body">
+          TuffMC 当前仍处于 Pre-Alpha 阶段，暂不适合替代正式生存服。本页所有结论均严格区分「26.1 源码对照」「C++ CTest 回归」与「真实 26.1 JVM 服务端差分」；未运行真服逐刻差分的系统不声称原版完全等价。
+        </span>
+      </div>
+    </section>
+
+    <!-- Implementation Tracker -->
+    <section id="tracker" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 data-i18n="tracker.heading">功能实现追踪</h2>
+            <p class="section-sub" data-i18n="tracker.sub">清晰列出每个子系统已实现的能力、明确的未实现项（TODO）以及当前验证等级。</p>
+          </div>
+          <div class="tracker-summary" id="trackerSummary"></div>
+        </div>
+
+        <div class="tracker-controls">
+          <div class="filter-pills" role="tablist">
+            <button class="pill active" data-filter="all" data-i18n="tracker.fAll">全部</button>
+            <button class="pill" data-filter="done" data-i18n="tracker.fDone">核心已落地</button>
+            <button class="pill" data-filter="partial" data-i18n="tracker.fPartial">部分实现</button>
+            <button class="pill" data-filter="todo" data-i18n="tracker.fTodo">规划 / 未开始</button>
+          </div>
+          <input id="trackerSearch" class="search-input" type="search" placeholder="搜索模块、功能或 TODO..." data-i18n-placeholder="tracker.search" />
+        </div>
+
+        <div id="trackerGrid" class="tracker-grid"></div>
+      </div>
+    </section>
+
+    <!-- Benchmarks -->
+    <section id="benchmarks" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 data-i18n="bench.heading">实测性能基准</h2>
+            <p class="section-sub" data-i18n="bench.sub">
+              全部为仓库内置基准程序的实机复现数据（13th Gen Intel Core i9-13980HX · Release + jemalloc）。以下为各独立子系统基准，不代表完整多人生存服综合负载。
+            </p>
+          </div>
+        </div>
+
+        <div class="bench-layout">
+          <div class="card bench-bars-card">
+            <div class="card-header">
+              <h3 data-i18n="bench.tickTitle">关键子系统每刻中位耗时 vs 50 ms（20 TPS 预算）</h3>
+              <span class="tag-mono">lower is better · ms/tick</span>
+            </div>
+            <div id="tickBenchBars" class="bar-list"></div>
+          </div>
+
+          <div class="card bench-highlight-card">
+            <div class="card-header">
+              <h3 data-i18n="bench.wgTitle">主世界并发生成 + 异步光照</h3>
+              <span class="tag-mono">32×32 = 1,024 FULL chunks</span>
+            </div>
+            <div class="wg-hero-stat">
+              <div class="wg-big">190.6 <span>chunks/s</span></div>
+              <div class="wg-sub" data-i18n="bench.wgSub">含完整异步方块光/天空光发布：<strong>179.2 lit chunks/s</strong>（5.71 s 完成全部 1,024 区块）</div>
+            </div>
+            <dl class="kv-list">
+              <div>
+                <dt data-i18n="bench.wgGen">纯生成墙钟</dt>
+                <dd>5,371.5 ms（5.25 ms/chunk）</dd>
+              </div>
+              <div>
+                <dt data-i18n="bench.wgLight">光照校验</dt>
+                <dd>1,024 / 1,024 完整（0 错配）</dd>
+              </div>
+              <div>
+                <dt data-i18n="bench.wgInstall">安装进 World</dt>
+                <dd>24.9 ms（0.024 ms/chunk）</dd>
+              </div>
+              <div>
+                <dt data-i18n="bench.wgRss">峰值 RSS</dt>
+                <dd>~840 MiB（jemalloc）</dd>
+              </div>
+            </dl>
+            <div class="repro-box">
+              <code>./build/worldgen_throughput_benchmark assets/worldgen26_1 --size 32 --repeat 1 --light --install</code>
+            </div>
+          </div>
+        </div>
+
+        <div class="card bench-table-card">
+          <div class="card-header">
+            <h3 data-i18n="bench.tableTitle">完整基准明细与复现口径</h3>
+            <span class="tag-mono">i9-13980HX · jemalloc · Release</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th data-i18n="bench.colSuite">基准项</th>
+                  <th data-i18n="bench.colWorkload">工作负载</th>
+                  <th data-i18n="bench.colMetric">核心指标</th>
+                  <th data-i18n="bench.colEnv">环境与复现目标</th>
+                </tr>
+              </thead>
+              <tbody id="benchTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Roadmap & Progress -->
+    <section id="roadmap" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 data-i18n="roadmap.heading">项目目标与阶段进度</h2>
+            <p class="section-sub" data-i18n="roadmap.sub">TuffMC 的长期目标是成为完整、可对照验证的 C++20 版 Minecraft 26.1 服务端。</p>
+          </div>
+        </div>
+        <div id="roadmapGrid" class="roadmap-grid"></div>
+      </div>
+    </section>
+
+    <!-- Architecture -->
+    <section id="architecture" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 data-i18n="arch.heading">核心架构原则</h2>
+            <p class="section-sub" data-i18n="arch.sub">既要逐刻复刻原版 26.1 语义（包括更新顺序与边界特性），又要保持现代 C++20 的缓存友好与并发扩展能力。</p>
+          </div>
+        </div>
+        <div id="archGrid" class="arch-grid"></div>
+      </div>
+    </section>
+
+    <!-- Quick Start -->
+    <section id="quickstart" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 data-i18n="qs.heading">快速开始</h2>
+            <p class="section-sub" data-i18n="qs.sub">TuffMC 不在仓库中分发 Mojang 原版资产；三步即可从你自备的官方 26.1 server.jar 提取资产、编译并运行。</p>
+          </div>
+        </div>
+        <div class="steps-grid">
+          <div class="card step-card">
+            <div class="step-num">01</div>
+            <h3 data-i18n="qs.s1Title">提取官方 26.1 资产</h3>
+            <p data-i18n="qs.s1Desc">需 Python 3.10+ 与 JDK 25+（自动解包官方 26.1 server.jar 并校验 SHA-1/SHA-256）。</p>
+            <div class="code-block">
+              <pre><code>git clone https://github.com/Melationin/TuffMC.git
+cd TuffMC
+python3 scripts/extract_assets.py \
+  --server-jar /path/to/minecraft_server_26.1.jar</code></pre>
+              <button class="copy-btn" type="button" data-copy="git clone https://github.com/Melationin/TuffMC.git&#10;cd TuffMC&#10;python3 scripts/extract_assets.py --server-jar /path/to/minecraft_server_26.1.jar">Copy</button>
+            </div>
+          </div>
+          <div class="card step-card">
+            <div class="step-num">02</div>
+            <h3 data-i18n="qs.s2Title">构建并运行 102 项 CTest</h3>
+            <p data-i18n="qs.s2Desc">推荐 Linux / WSL2 + Ninja + jemalloc（亦支持 Windows MSVC 静态 jemalloc）。</p>
+            <div class="code-block">
+              <pre><code>cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DTUFF_BUILD_VANILLA_SERVER=ON -DTUFF_BUILD_BENCHMARKS=ON
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure -j8</code></pre>
+              <button class="copy-btn" type="button" data-copy="cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DTUFF_BUILD_VANILLA_SERVER=ON -DTUFF_BUILD_BENCHMARKS=ON&#10;cmake --build build --parallel&#10;ctest --test-dir build --output-on-failure -j8">Copy</button>
+            </div>
+          </div>
+          <div class="card step-card">
+            <div class="step-num">03</div>
+            <h3 data-i18n="qs.s3Title">启动协议 775 服务端</h3>
+            <p data-i18n="qs.s3Desc">启用加载票驱动的异步 Anvil 读写与在线世界生成，使用官方 26.1 客户端直连本地端口。</p>
+            <div class="code-block">
+              <pre><code>./build/tuff_server --bind 127.0.0.1 --port 25565 \
+  --ticketed-world ./world \
+  --worldgen ./assets/worldgen26_1</code></pre>
+              <button class="copy-btn" type="button" data-copy="./build/tuff_server --bind 127.0.0.1 --port 25565 --ticketed-world ./world --worldgen ./assets/worldgen26_1">Copy</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <div class="brand">
+          <img src="favicon.svg" alt="TuffMC" width="22" height="22" />
+          <strong>TuffMC</strong>
+        </div>
+        <p class="footer-note" data-i18n="footer.disclaimer">
+          非官方 Minecraft 服务端项目，与 Mojang AB / Microsoft 无关。Minecraft 为 Mojang Synergies AB 的商标。
+        </p>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/Melationin/TuffMC" target="_blank" rel="noopener">TuffMC Repo</a>
+        <a href="https://github.com/Melationin/TuffMC/blob/main/docs/architecture.md" target="_blank" rel="noopener" data-i18n="footer.arch">架构文档</a>
+        <a href="https://github.com/Melationin/TuffMC/blob/main/docs/compatibility.md" target="_blank" rel="noopener" data-i18n="footer.compat">兼容性边界</a>
+        <a href="https://github.com/Melationin/TuffMC/blob/main/PLAN.md" target="_blank" rel="noopener" data-i18n="footer.plan">路线图</a>
+        <a href="https://github.com/Melationin/TuffMC-Website" target="_blank" rel="noopener">Website Source</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
