@@ -12,21 +12,23 @@
   var TAU = Math.PI * 2;
   var STATUSES = ['done', 'untested', 'incomplete'];
 
-  // Per-depth visual metrics. `h` is the minimum perpendicular spacing a label needs.
+  // Per-depth visual metrics. `h` is the vertical row height a horizontal label needs.
   var DEPTH = {
-    1: { r: 10, font: '600 15px ' + SANS, h: 30, maxW: 150 },
-    2: { r: 7, font: '600 13px ' + SANS, h: 24, maxW: 218 },
-    3: { r: 4.6, font: '400 12.5px ' + SANS, h: 19, maxW: 246 }
+    1: { r: 10, font: '600 15px ' + SANS, h: 34, maxW: 160 },
+    2: { r: 7, font: '600 13px ' + SANS, h: 28, maxW: 285 },
+    3: { r: 4.6, font: '400 12.5px ' + SANS, h: 23, maxW: 300 }
   };
   var RATIO_FONT = '500 10.5px ' + MONO;
   var PILL_FONT = '600 10px ' + MONO;
-  var ROOT_R = 42;
-  var ROOT_RING = 50;
-  var R1 = 132;            // radius of the first ring
-  var STEM_GAP = 48;       // gap between a parent's label end and its children ring
-  var GAP_BRANCH = 1.25;   // angular gap (in leaf slots) between top-level sectors
-  var GAP_GROUP = 0.6;     // angular gap between sibling groups inside a sector
-  var ANIM_MS = 560;
+  var ROOT_R = 44;
+  var ROOT_RING = 52;
+  var X1_OFFSET = 124;     // horizontal offset from root center to depth-1 domains
+  var COL_GAP = 64;        // horizontal gap between parent label end and child column
+  var ROW_PAD = 4;         // vertical padding between sibling leaf rows
+  var GROUP_GAP = 16;      // vertical gap between sibling category subtrees
+  var BRANCH_GAP = 42;     // vertical gap between two domains on the same side
+  var RIGHT_BRANCHES = { blocks: true, entities: true }; // 13 cats / 57 leaves right vs 13 cats / 53 leaves left
+  var ANIM_MS = 520;
 
   var STR = {
     zh: {
@@ -480,72 +482,89 @@
 
   TreeGraph.prototype._layout = function () {
     var self = this;
-    var vis = [], term = [];
-    (function walk(n) {
-      vis.push(n);
-      var kids = self._kids(n);
-      if (!kids.length) term.push(n);
-      kids.forEach(walk);
-    })(this.root);
-    vis.forEach(function (n) { n.lab = self._measure(n); });
+    var vis = [this.root];
+    this.root.lab = this._measure(this.root);
 
-    // 1) angular slots proportional to visible terminal nodes
-    var pos = 0, prev = null;
-    term.forEach(function (tn) {
-      if (prev) pos += tn.branch !== prev.branch ? GAP_BRANCH : (tn.parent !== prev.parent ? GAP_GROUP : 0);
-      tn._slot = pos + 0.5;
-      pos += 1;
-      prev = tn;
+    var rightBranches = [], leftBranches = [];
+    var rootKids = this._kids(this.root);
+    rootKids.forEach(function (b) {
+      if (RIGHT_BRANCHES[b.id]) rightBranches.push(b);
+      else leftBranches.push(b);
     });
-    var total = pos + GAP_BRANCH;
-    var a0 = -Math.PI / 2 + (GAP_BRANCH / 2) / total * TAU;
-    var ang = new Map();
-    term.forEach(function (tn) { ang.set(tn.id, a0 + tn._slot / total * TAU); });
-    (function setA(n) {
-      var kids = self._kids(n);
-      if (!kids.length) return ang.get(n.id);
-      var first = setA(kids[0]), last = first;
-      for (var i = 1; i < kids.length; i++) last = setA(kids[i]);
-      var a = n.depth === 0 ? 0 : (first + last) / 2;
-      ang.set(n.id, a);
-      return a;
-    })(this.root);
-
-    // 2) ring radii: clear the widest visible label of the previous ring...
-    var maxD = 0;
-    vis.forEach(function (n) { if (n.depth > maxD) maxD = n.depth; });
-    var ext = [];
-    for (var d = 0; d <= maxD; d++) ext[d] = 0;
-    vis.forEach(function (n) {
-      if (n.depth > 0 && n.depth < maxD) ext[n.depth] = Math.max(ext[n.depth], n.lab.ext);
-    });
-    var R = [0, R1];
-    for (d = 2; d <= maxD; d++) R[d] = R[d - 1] + ext[d - 1] + STEM_GAP;
-    // ...and grow until every neighbouring label pair has enough arc length.
-    for (d = 1; d <= maxD; d++) {
-      var S = [];
-      vis.forEach(function (n) {
-        if (n.depth === d || (n.depth > 0 && n.depth < d && !self._kids(n).length)) S.push({ a: ang.get(n.id), h: n.lab.h });
-      });
-      if (S.length < 2) continue;
-      S.sort(function (p, q) { return p.a - q.a; });
-      var need = 0;
-      for (var i = 0; i < S.length; i++) {
-        var p = S[i], q = S[(i + 1) % S.length];
-        var da = q.a - p.a + (i === S.length - 1 ? TAU : 0);
-        if (da > 1e-6) need = Math.max(need, Math.max(p.h, q.h) / da);
-      }
-      if (need > R[d]) {
-        var dl = need - R[d];
-        for (var k = d; k <= maxD; k++) R[k] += dl;
-      }
-    }
 
     var target = new Map();
-    vis.forEach(function (n) {
-      target.set(n.id, { r: n.depth === 0 ? 0 : R[n.depth], a: ang.get(n.id), ext: n.lab.ext, op: 1 });
-    });
-    return { vis: vis, visSet: new Set(vis.map(function (n) { return n.id; })), target: target, R: R, maxD: maxD };
+    target.set(this.root.id, { x: 0, y: 0, side: 0, ext: ROOT_RING, op: 1 });
+    var maxD = 0;
+    var colX = { right: [0], left: [0] };
+
+    function layoutSide(branches, side) {
+      var sideNodes = [];
+      var yMap = new Map();
+      var cursorY = 0;
+
+      function placeSubtree(n, isFirstInParent) {
+        vis.push(n);
+        sideNodes.push(n);
+        n.lab = self._measure(n);
+        if (n.depth > maxD) maxD = n.depth;
+
+        var kids = self._kids(n);
+        if (!kids.length) {
+          var rowH = n.lab.h + ROW_PAD;
+          var cy = cursorY + rowH / 2;
+          cursorY += rowH;
+          yMap.set(n.id, cy);
+          return cy;
+        }
+        var firstY = null, lastY = null;
+        for (var i = 0; i < kids.length; i++) {
+          if (i > 0) {
+            if (n.depth === 1) cursorY += GROUP_GAP;
+          }
+          var ky = placeSubtree(kids[i], i === 0);
+          if (firstY === null) firstY = ky;
+          lastY = ky;
+        }
+        var midY = (firstY + lastY) / 2;
+        yMap.set(n.id, midY);
+        return midY;
+      }
+
+      for (var bi = 0; bi < branches.length; bi++) {
+        if (bi > 0) cursorY += BRANCH_GAP;
+        placeSubtree(branches[bi], bi === 0);
+      }
+
+      // Vertically center this half around y = 0
+      var yShift = cursorY / 2;
+
+      // Compute horizontal column positions from actual max label widths at each depth
+      var maxExt = [0, 0, 0, 0];
+      sideNodes.forEach(function (n) {
+        var extra = n.children.length ? 22 : 0; // room for hover info badge
+        maxExt[n.depth] = Math.max(maxExt[n.depth], n.lab.ext + extra);
+      });
+      var X = [0, X1_OFFSET];
+      for (var d = 2; d <= 3; d++) {
+        X[d] = X[d - 1] + maxExt[d - 1] + COL_GAP;
+      }
+      colX[side > 0 ? 'right' : 'left'] = X;
+
+      sideNodes.forEach(function (n) {
+        target.set(n.id, {
+          x: side * X[n.depth],
+          y: yMap.get(n.id) - yShift,
+          side: side,
+          ext: n.lab.ext,
+          op: 1
+        });
+      });
+    }
+
+    layoutSide(rightBranches, 1);
+    layoutSide(leftBranches, -1);
+
+    return { vis: vis, visSet: new Set(vis.map(function (n) { return n.id; })), target: target, colX: colX, maxD: maxD };
   };
 
   TreeGraph.prototype.relayout = function (animate) {
@@ -553,11 +572,9 @@
     var L = this._layout();
     this.target = L;
 
-    // guide rings
+    // subtle root halo guide ring (keeps canvas crisp without polar clutter)
     this.gRings.innerHTML = '';
-    for (var d = 1; d <= L.maxD; d++) {
-      this.gRings.appendChild(svg('circle', { r: f1(L.R[d]), class: 'tg-ring d' + d }));
-    }
+    this.gRings.appendChild(svg('circle', { r: f1(ROOT_RING + 28), class: 'tg-ring d1' }));
 
     // enter / update
     L.vis.forEach(function (n) {
@@ -566,8 +583,8 @@
       if (!rec) {
         rec = self._createRec(n);
         self.recs.set(n.id, rec);
-        var from = self._spawnPoint(n, animate);
-        rec.cur = animate ? { r: from.r, a: from.a, ext: to.ext, op: 0 } : { r: to.r, a: to.a, ext: to.ext, op: 1 };
+        var from = self._spawnPoint(n, to);
+        rec.cur = animate ? { x: from.x, y: from.y, side: to.side, ext: to.ext, op: 0 } : { x: to.x, y: to.y, side: to.side, ext: to.ext, op: 1 };
       }
       if (rec.exiting) {
         rec.exiting = false;
@@ -581,34 +598,46 @@
       if (L.visSet.has(id)) return;
       var anc = rec.n.parent;
       while (anc && !L.visSet.has(anc.id)) anc = anc.parent;
-      var at = anc ? L.target.get(anc.id) : { r: 0, a: rec.cur.a, ext: 0 };
+      var at = anc ? L.target.get(anc.id) : { x: 0, y: rec.cur.y, side: rec.cur.side, ext: 0 };
+      var side = rec.cur.side || at.side || 1;
       rec.exiting = true;
       rec.g.classList.add('exiting');
-      rec.to = { r: anc && anc.depth > 0 ? at.r + at.ext : at.r, a: anc && anc.depth > 0 ? at.a : rec.cur.a, ext: rec.cur.ext, op: 0 };
+      rec.to = {
+        x: anc && anc.depth > 0 ? at.x + side * (at.ext + 16) : side * ROOT_RING,
+        y: anc ? at.y : rec.cur.y,
+        side: side,
+        ext: rec.cur.ext,
+        op: 0
+      };
     });
 
     this._rebuildDeps();
     this._applyClasses();
 
-    this.recs.forEach(function (rec) { rec.from = { r: rec.cur.r, a: rec.cur.a, ext: rec.cur.ext, op: rec.cur.op }; });
+    this.recs.forEach(function (rec) {
+      rec.from = { x: rec.cur.x, y: rec.cur.y, side: rec.cur.side, ext: rec.cur.ext, op: rec.cur.op };
+    });
     if (animate) {
       this.animT0 = performance.now();
       this.animating = true;
       this._kick();
     } else {
-      this.recs.forEach(function (rec) { rec.cur = { r: rec.to.r, a: rec.to.a, ext: rec.to.ext, op: rec.to.op }; });
+      this.recs.forEach(function (rec) {
+        rec.cur = { x: rec.to.x, y: rec.to.y, side: rec.to.side, ext: rec.to.ext, op: rec.to.op };
+      });
       this._finishExit();
       this._apply();
     }
   };
 
-  TreeGraph.prototype._spawnPoint = function (n) {
+  TreeGraph.prototype._spawnPoint = function (n, to) {
     var p = n.parent;
     while (p && !this.recs.has(p.id)) p = p.parent;
-    if (!p) return { r: 0, a: this.target.target.get(n.id).a };
+    var side = (to && to.side) || (RIGHT_BRANCHES[n.branch] ? 1 : -1);
+    if (!p) return { x: 0, y: 0 };
     var pr = this.recs.get(p.id).cur;
-    if (p.depth === 0) return { r: ROOT_RING, a: this.target.target.get(n.id).a };
-    return { r: pr.r + pr.ext, a: pr.a };
+    if (p.depth === 0) return { x: side * ROOT_RING, y: 0 };
+    return { x: pr.x + side * (pr.ext + 16), y: pr.y };
   };
 
   TreeGraph.prototype._finishExit = function () {
@@ -632,7 +661,13 @@
         var e = ease(t);
         self.recs.forEach(function (rec) {
           var f = rec.from, to = rec.to;
-          rec.cur = { r: lerp(f.r, to.r, e), a: lerp(f.a, to.a, e), ext: lerp(f.ext, to.ext, e), op: lerp(f.op, to.op, e) };
+          rec.cur = {
+            x: lerp(f.x, to.x, e),
+            y: lerp(f.y, to.y, e),
+            side: to.side,
+            ext: lerp(f.ext, to.ext, e),
+            op: lerp(f.op, to.op, e)
+          };
         });
         if (t >= 1) { self.animating = false; self._finishExit(); } else more = true;
         self._apply();
@@ -768,7 +803,7 @@
 
   TreeGraph.prototype._pos = function (rec) {
     if (rec.n.depth === 0) return { x: 0, y: 0 };
-    return polar(rec.cur.r, rec.cur.a);
+    return { x: rec.cur.x, y: rec.cur.y };
   };
 
   TreeGraph.prototype._apply = function () {
@@ -779,29 +814,36 @@
         rec.g.style.opacity = c.op.toFixed(3);
         return;
       }
-      var p = polar(c.r, c.a);
-      var side = Math.cos(c.a) < -1e-9 ? -1 : 1;
-      var deg = c.a * 180 / Math.PI + (side < 0 ? 180 : 0);
+      var side = c.side < 0 ? -1 : 1;
       if (side !== rec.side) { rec.side = side; rec.dirty = true; }
       if (rec.dirty) self._placeLabel(rec);
-      rec.body.setAttribute('transform', 'translate(' + f1(p.x) + ',' + f1(p.y) + ') rotate(' + deg.toFixed(2) + ')');
+      // Horizontal text only — never rotate!
+      rec.body.setAttribute('transform', 'translate(' + f1(c.x) + ',' + f1(c.y) + ')');
       rec.g.style.opacity = c.op.toFixed(3);
 
-      // tree link: from parent's stem end to this node
+      // tree link: smooth horizontal cubic Bézier from parent's outer stem to child's node dot
       var pr = self.recs.get(rec.n.parent.id);
       if (!pr) return;
       var pc = pr.cur;
       var cr = rec.lab.cr;
-      var d;
+      var sx, sy, ex, ey, mx, d;
       if (rec.n.parent.depth === 0) {
-        var s0 = polar(ROOT_RING + 7, c.a), e0 = polar(Math.max(ROOT_RING + 7, c.r - cr - 3), c.a);
-        d = 'M' + f1(s0.x) + ',' + f1(s0.y) + 'L' + f1(e0.x) + ',' + f1(e0.y);
+        var anchorY = clamp(c.y * 0.14, -26, 26);
+        var anchorX = side * Math.sqrt(Math.max(1, (ROOT_RING + 6) * (ROOT_RING + 6) - anchorY * anchorY));
+        sx = anchorX;
+        sy = anchorY;
+        ex = c.x - side * (cr + 4);
+        ey = c.y;
+        mx = (sx + ex) / 2;
+        d = 'M' + f1(sx) + ',' + f1(sy) + 'C' + f1(mx) + ',' + f1(sy) + ' ' + f1(mx) + ',' + f1(ey) + ' ' + f1(ex) + ',' + f1(ey);
       } else {
-        var r0 = pc.r + pc.ext + 6;
-        var r1 = Math.max(r0, c.r - cr - 3);
-        var rm = (r0 + r1) / 2;
-        var P0 = polar(r0, pc.a), C1 = polar(rm, pc.a), C2 = polar(rm, c.a), P1 = polar(r1, c.a);
-        d = 'M' + f1(P0.x) + ',' + f1(P0.y) + 'C' + f1(C1.x) + ',' + f1(C1.y) + ' ' + f1(C2.x) + ',' + f1(C2.y) + ' ' + f1(P1.x) + ',' + f1(P1.y);
+        var extraStem = rec.n.parent.children.length ? 22 : 8;
+        sx = pc.x + side * (pc.ext + extraStem);
+        sy = pc.y;
+        ex = c.x - side * (cr + 4);
+        ey = c.y;
+        mx = (sx + ex) / 2;
+        d = 'M' + f1(sx) + ',' + f1(sy) + 'C' + f1(mx) + ',' + f1(sy) + ' ' + f1(mx) + ',' + f1(ey) + ' ' + f1(ex) + ',' + f1(ey);
       }
       rec.link.setAttribute('d', d);
       rec.link.style.opacity = c.op.toFixed(3);
@@ -863,7 +905,20 @@
       var ra = self.recs.get(rec.a), rb = self.recs.get(rec.b);
       if (!ra || !rb) return;
       var A = self._pos(ra), B = self._pos(rb);
-      var C = { x: (A.x + B.x) / 2 * 0.36, y: (A.y + B.y) / 2 * 0.36 };
+      var sa = ra.cur.side || 0, sb = rb.cur.side || 0;
+      var C;
+      if (sa !== 0 && sa === sb) {
+        // Same-side arc: bow cleanly inward toward the center gutter so curves don't cross labels
+        var dy = Math.abs(B.y - A.y);
+        var pull = clamp(dy * 0.34 + 64, 72, 260);
+        var innerX = sa > 0 ? Math.min(A.x, B.x) - pull : Math.max(A.x, B.x) + pull;
+        C = { x: innerX, y: (A.y + B.y) / 2 };
+      } else {
+        // Cross-side arc: arch smoothly across the center, nudging past the root ring if near y=0
+        var midY = (A.y + B.y) / 2;
+        var bowY = Math.abs(midY) < 75 ? (midY < 0 ? -95 : 95) : midY * 0.88;
+        C = { x: (A.x + B.x) * 0.18, y: bowY };
+      }
       var nr = function (r) { return r.n.depth === 0 ? ROOT_RING : r.lab.cr; };
       var u = function (P, Q) { var dx = Q.x - P.x, dy = Q.y - P.y, l = Math.hypot(dx, dy) || 1; return { x: dx / l, y: dy / l }; };
       var ua = u(A, C), ub = u(C, B);
@@ -1277,10 +1332,10 @@
     if (!t) return;
     var n = this.nodes.get(id);
     var W = this.elSvg.clientWidth, H = this.elSvg.clientHeight;
-    var k = zoomIn ? Math.max(this.view.k, 0.95) : Math.max(this.view.k, 0.7);
+    var k = zoomIn ? Math.max(this.view.k, 0.95) : Math.max(this.view.k, 0.75);
     k = clamp(k, 0.15, 4);
-    // aim at the middle of the node + label
-    var mid = n.depth === 0 ? { x: 0, y: 0 } : polar(t.r + t.ext * 0.45, t.a);
+    // aim at the middle of the horizontal node + label
+    var mid = n.depth === 0 ? { x: 0, y: 0 } : { x: t.x + t.side * t.ext * 0.45, y: t.y };
     var availW = W - (this.drawerOpen && W > 760 ? this.elDrawer.offsetWidth || 400 : 0);
     this._animateView({ x: availW / 2 - mid.x * k, y: H / 2 + 20 - mid.y * k, k: k });
   };
@@ -1301,18 +1356,21 @@
     this.target.vis.forEach(function (n) {
       if (n.depth === 0) return;
       var t = self.target.target.get(n.id);
-      var pts = [polar(t.r - 10, t.a), polar(t.r + t.ext + 4, t.a)];
-      pts.forEach(function (p) {
-        minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
-        minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
-      });
+      var extra = n.children.length ? 22 : 6;
+      var x0 = t.x - t.side * (n.lab.cr + 6);
+      var x1 = t.x + t.side * (t.ext + extra);
+      var halfH = n.lab.h / 2 + 4;
+      minX = Math.min(minX, x0, x1);
+      maxX = Math.max(maxX, x0, x1);
+      minY = Math.min(minY, t.y - halfH);
+      maxY = Math.max(maxY, t.y + halfH);
     });
     var topPad = this.elToolbar.offsetHeight + 44;
     var botPad = W < 760 ? 74 : 40;
     var sidePad = 36;
     var availH = H - topPad - botPad, availW = W - sidePad * 2;
     var bw = maxX - minX, bh = maxY - minY;
-    var k = clamp(Math.min(availW / bw, availH / bh), 0.15, 1.6);
+    var k = clamp(Math.min(availW / bw, availH / bh), 0.15, 1.35);
     var cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
     var to = { x: W / 2 - cx * k, y: topPad + availH / 2 - cy * k, k: k };
     if (animate) this._animateView(to);
