@@ -13,6 +13,18 @@
       'nav.home': '主页', 'nav.progress': '完成进度', 'nav.benchmarks': '性能测试',
       'home.lede': '从零开始，用 C++20 重新实现 Minecraft Java Edition 26.1 的高性能服务端。',
       'home.ctaTree': '探索完成进度树', 'home.ctaBench': '性能基准',
+      'home.tag1': '逐项复刻原版更新顺序', 'home.tag2': '加载票驱动的区块生命周期', 'home.tag3': '并行世界生成 + 异步光照',
+      'hv.wg': '并发世界生成', 'hv.rs': '红石刻中位数', 'hv.ct': 'CTest 回归通过', 'hv.pr': '原生协议版本',
+      'arch.kicker': '架构', 'arch.title': '从协议到磁盘',
+      'arch.sub': '模拟核心与网络层严格分离：tuff_core 不包含任何网络头文件，tuff_server 与调试客户端都是独立可选构建。',
+      'arch.n1': '原版客户端', 'arch.n2': '协议 775 网络层', 'arch.n3': '刻循环 · 加载票', 'arch.n4': '并行在线生成', 'arch.n5': '方块光 / 天空光', 'arch.n6': 'I/O 线程写回',
+      'arch.c1t': '零虚表数据模型', 'arch.c1d': 'Block / BlockEntity / Item 不依赖虚表，统一由 NbtCodec<T> 编解码；分配器经统一入口切换，默认 jemalloc。',
+      'arch.c2t': '加载票与区块生命周期', 'arch.c2d': 'TicketSourceManager 按 26.1 等级传播决定驻留与可刻；WorldChunkManager 异步加载、卸载并写回 Anvil。',
+      'arch.c3t': '逐项复刻的更新顺序', 'arch.c3d': 'shape update、neighborChanged、方块 / 流体计划刻、方块事件、游戏事件与方块实体刻分别处理，以 26.1 源码为依据，不合并为泛化的邻居刷新。',
+      'arch.c4t': '并行世界生成', 'arch.c4d': 'WorldGenScheduler 以多个 worker 在线运行 26.1 密度函数、噪声路由与地表规则，FULL 区块安装进 World。',
+      'arch.c5t': '每维度唯一的光照服务', 'arch.c5d': 'LightService 负责方块光与天空光传播、异步发布与协议增量；生成 worker 投递光照输入，主线程统一提交。',
+      'arch.c6t': '原生协议 775', 'arch.c6d': '协议数据固定来自 26.1 原版导出；方块变化在区块广播阶段合并，网络断连或积压不会中断核心更新链。',
+      'qs.kicker': '上手',
       'home.mFeatures': '功能节点已完成', 'home.mTests': 'CTest 回归通过', 'home.mWorldgen': '主世界并发生成', 'home.mLicense': '开源许可',
       'qs.title': '快速开始',
       'qs.sub': 'TuffMC 不分发任何 Mojang 资产。三步：从你自备的官方 26.1 server.jar 提取资产、构建、运行。',
@@ -32,6 +44,18 @@
       'nav.home': 'Home', 'nav.progress': 'Progress', 'nav.benchmarks': 'Benchmarks',
       'home.lede': 'A high-performance Minecraft Java Edition 26.1 server, rebuilt from scratch in C++20.',
       'home.ctaTree': 'Explore the progress tree', 'home.ctaBench': 'Benchmarks',
+      'home.tag1': 'Vanilla update order, case by case', 'home.tag2': 'Ticket-driven chunk lifecycle', 'home.tag3': 'Parallel worldgen + async light',
+      'hv.wg': 'parallel worldgen', 'hv.rs': 'redstone tick median', 'hv.ct': 'CTest suites passing', 'hv.pr': 'native protocol',
+      'arch.kicker': 'Architecture', 'arch.title': 'From the wire to the disk',
+      'arch.sub': 'The simulation core is strictly separated from networking: tuff_core includes no network headers, and tuff_server and the debug client are independent, optional builds.',
+      'arch.n1': 'vanilla client', 'arch.n2': 'protocol 775 layer', 'arch.n3': 'tick loop · tickets', 'arch.n4': 'parallel online gen', 'arch.n5': 'block / sky light', 'arch.n6': 'I/O-thread write-back',
+      'arch.c1t': 'Zero-vtable data model', 'arch.c1d': 'Block / BlockEntity / Item avoid virtual tables and share a single NbtCodec<T>; the allocator is switched through one entry point and defaults to jemalloc.',
+      'arch.c2t': 'Tickets & chunk lifecycle', 'arch.c2d': 'TicketSourceManager propagates 26.1 levels to decide residency and ticking; WorldChunkManager loads, unloads and writes back Anvil asynchronously.',
+      'arch.c3t': 'Update order, replicated case by case', 'arch.c3d': 'Shape updates, neighborChanged, scheduled block / fluid ticks, block events, game events and block-entity ticks are handled separately, following the 26.1 source instead of a generic neighbour refresh.',
+      'arch.c4t': 'Parallel world generation', 'arch.c4d': 'WorldGenScheduler runs 26.1 density functions, noise routing and surface rules online across worker threads, installing FULL chunks into the World.',
+      'arch.c5t': 'One light service per dimension', 'arch.c5d': 'LightService owns block- and sky-light propagation, async publishing and protocol deltas; generation workers post light inputs that the main thread commits.',
+      'arch.c6t': 'Native protocol 775', 'arch.c6d': 'Protocol data is pinned to the 26.1 vanilla export; block changes are merged at chunk-broadcast time, and disconnects or backlog never stall the core update chain.',
+      'qs.kicker': 'Get started',
       'home.mFeatures': 'feature nodes complete', 'home.mTests': 'CTest suites passing', 'home.mWorldgen': 'Overworld generation', 'home.mLicense': 'Open-source license',
       'qs.title': 'Quick start',
       'qs.sub': 'TuffMC ships no Mojang assets. Three steps: extract from your own official 26.1 server.jar, build, run.',
@@ -87,7 +111,7 @@
     return ROUTES.indexOf(h) >= 0 ? h : 'home';
   }
 
-  function show(route) {
+  function show(route, force) {
     var prev = currentRoute;
     currentRoute = route;
     document.body.setAttribute('data-route', route);
@@ -95,6 +119,13 @@
       var on = v.getAttribute('data-view') === route;
       v.hidden = !on;
       v.classList.toggle('active', on);
+      if (on && (prev !== route || force)) {
+        v.classList.remove('enter');
+        void v.offsetWidth;
+        v.classList.add('enter');
+        clearTimeout(v._enterTimer);
+        v._enterTimer = setTimeout(function () { v.classList.remove('enter'); }, 1400);
+      }
     });
     document.querySelectorAll('[data-route-link]').forEach(function (a) {
       var on = a.getAttribute('data-route-link') === route;
@@ -104,6 +135,7 @@
     document.title = t('title.' + route);
     moveIndicator();
     if (route === 'progress') ensureGraph();
+    if (route === 'benchmarks' && (prev !== route || force)) drawChunkGrid(document.querySelector('#bench .wg-grid'));
     if (prev !== route) window.scrollTo(0, 0);
   }
 
@@ -127,14 +159,85 @@
   }
 
   // ---------------------------------------------------------------- home metrics
+  var REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  // Animate a number from 0 to its final value; the final value is always what remains in the DOM.
+  function countUp(el, to) {
+    var str = String(to);
+    var dec = str.indexOf('.') >= 0 ? str.split('.')[1].length : 0;
+    var target = parseFloat(str);
+    if (!el || isNaN(target)) return;
+    if (REDUCED || !window.requestAnimationFrame) { el.textContent = str; return; }
+    var t0 = 0, dur = 1100;
+    var step = function (now) {
+      if (!t0) t0 = now;
+      var p = Math.min(1, (now - t0) / dur);
+      var e = 1 - Math.pow(1 - p, 4);
+      el.textContent = p >= 1 ? str : (target * e).toFixed(dec);
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+    // Never leave an intermediate value behind if rAF is throttled (background tab, headless capture).
+    setTimeout(function () { t0 = -1e9; el.textContent = str; }, dur + 250);
+  }
+
   function renderMetrics() {
     if (!TREE) return;
     var c = TREE.root.counts;
     document.getElementById('m-done').textContent = c.done;
     document.getElementById('m-total').textContent = '/ ' + c.total;
+    var pct = document.getElementById('m-pct');
+    if (pct && c.total) pct.textContent = (c.done / c.total * 100).toFixed(1) + '%';
     document.getElementById('m-bar').innerHTML = ['done', 'untested', 'incomplete'].map(function (s) {
       return c[s] ? '<i class="st-' + s + '" style="flex:' + c[s] + '"></i>' : '';
     }).join('');
+    countUp(document.getElementById('m-done'), c.done);
+    document.querySelectorAll('.metrics [data-count]').forEach(function (el) { countUp(el, el.getAttribute('data-count')); });
+  }
+
+  // ---------------------------------------------------------------- reveal, spotlight, parallax
+  function initReveal() {
+    var els = document.querySelectorAll('[data-reveal]');
+    if (REDUCED || !('IntersectionObserver' in window)) return;
+    document.documentElement.classList.add('reveal-ready');
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    els.forEach(function (el) { io.observe(el); });
+  }
+
+  // Cursor-following light on elevated surfaces.
+  document.addEventListener('pointermove', function (e) {
+    if (e.pointerType && e.pointerType !== 'mouse') return;
+    var el = e.target.closest && e.target.closest('.metric, .card, .arch-card, .qs-step, .hv-chip');
+    if (!el) return;
+    var r = el.getBoundingClientRect();
+    el.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+    el.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  }, { passive: true });
+
+  function initParallax() {
+    var hv = document.querySelector('.hero-visual');
+    var stage = hv && hv.querySelector('.hv-stage');
+    if (!stage || REDUCED) return;
+    var raf = 0, tx = 0, ty = 0;
+    hv.addEventListener('pointermove', function (e) {
+      if (e.pointerType && e.pointerType !== 'mouse') return;
+      var r = hv.getBoundingClientRect();
+      tx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+      ty = ((e.clientY - r.top) / r.height - 0.5) * 2;
+      if (!raf) raf = requestAnimationFrame(function () {
+        raf = 0;
+        stage.style.setProperty('--ry', (tx * 4).toFixed(2) + 'deg');
+        stage.style.setProperty('--rx', (-ty * 4).toFixed(2) + 'deg');
+      });
+    });
+    hv.addEventListener('pointerleave', function () {
+      stage.style.setProperty('--ry', '0deg');
+      stage.style.setProperty('--rx', '0deg');
+    });
   }
 
   // ---------------------------------------------------------------- copy
@@ -302,11 +405,12 @@
       '<header class="card-head"><div><h2>' + esc(L.budgetTitle) + '</h2><p>' + esc(L.budgetSub) + '</p></div>' +
         '<div class="budget-legend"><span><i class="lg-bar"></i>' + esc(L.median) + '</span><span><i class="lg-tick"></i>' + esc(L.p95) + '</span><span><i class="lg-budget"></i>50 ms</span></div></header>' +
       '<div class="budget-rows">';
-    BENCH.rows.forEach(function (r) {
+    BENCH.rows.forEach(function (r, i) {
       var w = logPos(r.value);
-      h += '<div class="brow">' +
+      h += '<div class="brow" style="--i:' + i + '">' +
         '<div class="brow-label"><b>' + esc(r[lang]) + '</b><code>' + esc(r.bin) + '</code></div>' +
         '<div class="brow-track">' +
+          [0.1, 1, 10].map(function (g) { return '<i class="brow-grid" style="left:' + logPos(g).toFixed(2) + '%"></i>'; }).join('') +
           '<div class="brow-fill" style="--w:' + w.toFixed(2) + '%"></div>' +
           (r.p95 ? '<div class="brow-p95" style="left:' + logPos(r.p95).toFixed(2) + '%" title="p95 ' + r.p95 + ' ms"></div>' : '') +
         '</div>' +
@@ -345,26 +449,50 @@
   }
 
   // Decorative 32×32 chunk mosaic for the 1,024-chunk run (deterministic).
+  // Cells "generate" outward from the centre, then settle into their lit colour.
+  var gridAnim = 0;
   function drawChunkGrid(cv) {
     if (!cv || !cv.getContext) return;
     var ctx = cv.getContext('2d');
     var N = 32, S = cv.width / N;
     var seed = 1337;
     var rnd = function () { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
-    ctx.clearRect(0, 0, cv.width, cv.height);
+    var cells = [];
     for (var y = 0; y < N; y++) {
       for (var x = 0; x < N; x++) {
         var dx = x - 15.5, dy = y - 15.5;
         var dist = Math.sqrt(dx * dx + dy * dy) / 22;
         var r = rnd();
         var lum = 0.18 + (1 - dist) * 0.42 + r * 0.14;
-        var teal = r > 0.82;
-        ctx.fillStyle = teal
-          ? 'rgba(45,212,191,' + (0.35 + lum * 0.5).toFixed(3) + ')'
-          : 'rgba(' + Math.round(150 + lum * 70) + ',' + Math.round(160 + lum * 60) + ',' + Math.round(155 + lum * 60) + ',' + (0.12 + lum * 0.45).toFixed(3) + ')';
-        ctx.fillRect(x * S + 0.75, y * S + 0.75, S - 1.5, S - 1.5);
+        var kind = r > 0.8 ? 'cyan' : 'tuff';
+        var fill = kind === 'cyan'
+          ? 'rgba(8,145,178,' + (0.45 + lum * 0.45).toFixed(3) + ')'
+          : 'rgba(' + Math.round(148 - lum * 60) + ',' + Math.round(163 - lum * 55) + ',' + Math.round(184 - lum * 50) + ',' + (0.22 + lum * 0.5).toFixed(3) + ')';
+        cells.push({ x: x, y: y, fill: fill, order: dist * 22 + r * 3.2 });
       }
     }
+    cells.sort(function (a, b) { return a.order - b.order; });
+    var paint = function (c, flash) {
+      ctx.clearRect(c.x * S, c.y * S, S, S);
+      ctx.fillStyle = flash ? 'rgba(34,211,238,0.95)' : c.fill;
+      ctx.fillRect(c.x * S + 0.75, c.y * S + 0.75, S - 1.5, S - 1.5);
+    };
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    var token = ++gridAnim;
+    if (REDUCED || !window.requestAnimationFrame) { cells.forEach(function (c) { paint(c, false); }); return; }
+    var t0 = 0, dur = 1500, done = 0, lit = [];
+    var step = function (now) {
+      if (token !== gridAnim || !cv.isConnected) return;
+      if (!t0) t0 = now;
+      var p = Math.min(1, (now - t0) / dur);
+      var upto = Math.floor(cells.length * (1 - Math.pow(1 - p, 2)));
+      lit.forEach(function (c) { paint(c, false); });
+      lit = [];
+      for (; done < upto; done++) { paint(cells[done], true); lit.push(cells[done]); }
+      if (p < 1) requestAnimationFrame(step);
+      else lit.forEach(function (c) { paint(c, false); });
+    };
+    requestAnimationFrame(step);
   }
 
   // ---------------------------------------------------------------- boot
@@ -380,14 +508,23 @@
 
   window.addEventListener('hashchange', function () { show(routeFromHash()); });
   window.addEventListener('resize', moveIndicator);
-  window.addEventListener('scroll', function () {
+  var navProg = document.querySelector('.nav-progress');
+  var onScroll = function () {
     document.body.classList.toggle('scrolled', window.scrollY > 4);
-  }, { passive: true });
+    if (navProg) {
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      navProg.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, window.scrollY / max) : 0).toFixed(4) + ')';
+    }
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
 
   renderMetrics();
   currentRoute = routeFromHash();
   applyI18n();
-  show(currentRoute);
+  show(currentRoute, true);
+  initReveal();
+  initParallax();
+  onScroll();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(moveIndicator);
   void GH;
 })();

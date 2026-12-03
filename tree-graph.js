@@ -225,11 +225,11 @@
     var s = svg('svg', { class: 'tg-svg', role: 'img' });
     var defs = svg('defs');
     defs.innerHTML =
-      '<radialGradient id="tgRootCore" cx="50%" cy="35%" r="70%">' +
-        '<stop offset="0%" stop-color="#2a302e"/><stop offset="100%" stop-color="#121514"/>' +
+      '<radialGradient id="tgRootCore" cx="50%" cy="30%" r="75%">' +
+        '<stop offset="0%" stop-color="#ffffff"/><stop offset="70%" stop-color="#f8fafc"/><stop offset="100%" stop-color="#eef6f8"/>' +
       '</radialGradient>' +
       '<radialGradient id="tgRootGlow" cx="50%" cy="50%" r="50%">' +
-        '<stop offset="40%" stop-color="#e5895a" stop-opacity="0.16"/><stop offset="100%" stop-color="#e5895a" stop-opacity="0"/>' +
+        '<stop offset="40%" stop-color="#06b6d4" stop-opacity="0.12"/><stop offset="100%" stop-color="#06b6d4" stop-opacity="0"/>' +
       '</radialGradient>' +
       '<marker id="tgArrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse">' +
         '<path d="M1,1.5 L9,5 L1,8.5 z" class="tg-arrow-rest"/></marker>' +
@@ -708,6 +708,7 @@
     if (n.depth === 0) {
       g.classList.add('root');
       body.appendChild(svg('circle', { r: ROOT_RING + 34, class: 'root-glow', fill: 'url(#tgRootGlow)' }));
+      body.appendChild(svg('circle', { r: ROOT_RING + 9, class: 'root-pulse' }));
       body.appendChild(svg('circle', { r: ROOT_RING, class: 'root-ring-bg' }));
       this._segments(n.d.counts, ROOT_RING).forEach(function (sg) {
         body.appendChild(svg('circle', { r: ROOT_RING, class: 'root-seg s-' + sg.s, 'stroke-dasharray': sg.da, 'stroke-dashoffset': sg.off, transform: 'rotate(-90)' }));
