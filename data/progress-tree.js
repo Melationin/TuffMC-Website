@@ -703,13 +703,13 @@ window.TUFFMC_PROGRESS_TREE = {
               },
               {
                 "id": "blocks.entities.skeleton_only",
-                "nameZh": "仅 NBT 骨架的 16 种方块实体",
-                "nameEn": "16 Skeleton-Only Block Entities",
+                "nameZh": "仅 NBT 骨架的 14 种方块实体",
+                "nameEn": "14 Skeleton-Only Block Entities",
                 "status": "incomplete",
-                "summaryZh": "刷怪笼、嘎枝之心、附魔台、末地传送门、信标、阳光探测器、结构方块、末地折跃门、命令方块、潮涌核心、拼图方块、合成器、试炼刷怪笼、宝库、测试方块与测试实例方块目前仅使用 SkeletonBlockEntity，可无损存取 NBT 但无专属 tick/红石/菜单逻辑。",
-                "summaryEn": "MobSpawner, CreakingHeart, EnchantingTable, EndPortal, Beacon, DaylightDetector, StructureBlock, EndGateway, CommandBlock, Conduit, Jigsaw, Crafter, TrialSpawner, Vault, TestBlock, and TestInstanceBlock use SkeletonBlockEntity: lossless NBT round-trip without server tick, UI, or redstone logic.",
-                "evidenceZh": "block_entity.cpp 中 SkeletonBlockEntity::isSkeletonType 精确包含上述 16 个枚举项。",
-                "evidenceEn": "SkeletonBlockEntity::isSkeletonType in block_entity.cpp lists these exact 16 types.",
+                "summaryZh": "MobSpawner、CreakingHeart、EnchantingTable、EndPortal、Beacon、DaylightDetector、StructureBlock、CommandBlock、Conduit、Jigsaw、TrialSpawner、Vault、TestBlock、TestInstanceBlock 共 14 种仍为 SkeletonBlockEntity（EndGateway 与 Crafter 已升级为完整逻辑），可无损往返 NBT 但缺专项逻辑。",
+                "summaryEn": "MobSpawner, CreakingHeart, EnchantingTable, EndPortal, Beacon, DaylightDetector, StructureBlock, CommandBlock, Conduit, Jigsaw, TrialSpawner, Vault, TestBlock, and TestInstanceBlock (14 types, after EndGateway and Crafter promotions) use SkeletonBlockEntity: lossless NBT round-trip without server tick, UI, or redstone logic.",
+                "evidenceZh": "block_entity.cpp 中 SkeletonBlockEntity::isSkeletonType 精确包含上述 14 个枚举项。",
+                "evidenceEn": "SkeletonBlockEntity::isSkeletonType in block_entity.cpp lists these exact 14 types.",
                 "codeRefs": [
                   "src/world/block/entity/block_entity.cpp",
                   "tests/block_entity_registry_tests.cpp",
@@ -2331,18 +2331,19 @@ window.TUFFMC_PROGRESS_TREE = {
                 "id": "mechanics.dimensions_and_portals.portal_ensure_area_loaded",
                 "nameZh": "传送门目标区未加载区块按需同步加载",
                 "nameEn": "PortalForcer::ensureAreaLoaded Sync Area Loading",
-                "status": "untested",
-                "summaryZh": "已在 PortalForcer::ensureAreaLoaded 实现搜索与建门前向目标维度 WorldChunkManager 发起 sync 区块加载/按需生成，但缺少专门单元测试验证跨维未加载路径。",
-                "summaryEn": "PortalForcer::ensureAreaLoaded invokes chunkManager_->ensureChunksLoadedSync before portal search and creation, but lacks dedicated unit tests exercising unloaded cross-dimension areas.",
-                "evidenceZh": "portal.cpp:523-553、612、634 实现 ensureAreaLoaded 逻辑；tests/ 中无任何测试调用或覆盖 ensureAreaLoaded。",
-                "evidenceEn": "Implemented in portal.cpp:523-553, 612, 634; 0 unit tests in tests/ exercise ensureAreaLoaded.",
+                "status": "done",
+                "summaryZh": "PortalForcer::ensureAreaLoaded 在搜索与建门前向目标维度 WorldChunkManager 发起 sync 区块加载/按需生成，并已由专门跨维未加载路径单测覆盖。",
+                "summaryEn": "PortalForcer::ensureAreaLoaded invokes chunkManager_->ensureChunksLoadedSync before portal search and creation, covered by dedicated unloaded cross-dimension unit tests.",
+                "evidenceZh": "portal.cpp:523-553、612、634 实现 ensureAreaLoaded 逻辑；tests/portal_tests.cpp 中 testPortalForcerEnsureAreaLoaded 端到端覆盖跨维冷区块加载与建门。",
+                "evidenceEn": "Implemented in portal.cpp:523-553, 612, 634; verified end-to-end by testPortalForcerEnsureAreaLoaded in tests/portal_tests.cpp.",
                 "codeRefs": [
                   "src/world/level/portal.cpp",
-                  "src/world/level/chunk_manager/residency_persistence.cpp"
+                  "src/world/level/chunk_manager/residency_persistence.cpp",
+                  "tests/portal_tests.cpp"
                 ],
                 "counts": {
-                  "done": 0,
-                  "untested": 1,
+                  "done": 1,
+                  "untested": 0,
                   "incomplete": 0,
                   "total": 1
                 }
@@ -2351,29 +2352,32 @@ window.TUFFMC_PROGRESS_TREE = {
                 "id": "mechanics.dimensions_and_portals.end_portals_and_gateways",
                 "nameZh": "末地传送门、末地折跃门与自定义维度传送",
                 "nameEn": "End Portals, End Gateways & Custom Dimensions",
-                "status": "incomplete",
-                "summaryZh": "isInPortalDimension 目前仅放行主世界与下界；末地传送门、黑曜石平台生成、末地折跃门与自定义维度传送路径均标有 TODO 并返回空。",
-                "summaryEn": "isInPortalDimension currently restricts travel to Overworld <-> Nether; End portals, obsidian spawn platform, End gateways, and custom dimension portal travel return std::nullopt (TODO).",
-                "evidenceZh": "portal.cpp:959-974 明确标有 End portals / End gateways / custom dimension TODO。",
-                "evidenceEn": "portal.cpp:959-974 explicitly returns std::nullopt with TODO for End portals, End gateways, and custom dimension destinations.",
+                "status": "done",
+                "summaryZh": "实现分类型 PortalKind（下界传送门/末地传送门/末地折跃门）、5×5 黑曜石平台生成与末地往返（含重生点与 WIN_GAME）、EndGatewayBlockEntity 完整冷却/外岛探索/同维传送，以及任意自定义维度按 coordinateScale 跨维传送。",
+                "summaryEn": "Implements typed PortalKind (NetherPortal/EndPortal/EndGateway), 5x5 End obsidian platform and Overworld respawn/WIN_GAME return, full EndGatewayBlockEntity cooldown/outer-island discovery/same-dimension teleport, and custom dimension coordinateScale portal travel.",
+                "evidenceZh": "portal.cpp、storage_entities.cpp、entity_behaviours.cpp 与 server_main.cpp 实现；由 tests/end_portal_and_gateway_tests.cpp 与 tests/portal_tests.cpp（全仓 117/117 CTest 通过）验证（未跑真实 26.1 JVM 服务端差分）。",
+                "evidenceEn": "Implemented in portal.cpp, storage_entities.cpp, entity_behaviours.cpp, and server_main.cpp; verified by end_portal_and_gateway and portal CTest suites (117/117 PASS; no live 26.1 JVM diff run).",
                 "codeRefs": [
                   "src/world/level/portal.cpp",
-                  "src/world/block/entity/block_entity.cpp",
-                  "docs/compatibility.md"
+                  "src/world/block/entity/storage_entities.cpp",
+                  "src/world/block/entity_behaviours.cpp",
+                  "src/network/server_main.cpp",
+                  "tests/end_portal_and_gateway_tests.cpp",
+                  "tests/portal_tests.cpp"
                 ],
                 "counts": {
-                  "done": 0,
+                  "done": 1,
                   "untested": 0,
-                  "incomplete": 1,
+                  "incomplete": 0,
                   "total": 1
                 }
               }
             ],
-            "status": "incomplete",
+            "status": "done",
             "counts": {
-              "done": 4,
-              "untested": 1,
-              "incomplete": 1,
+              "done": 6,
+              "untested": 0,
+              "incomplete": 0,
               "total": 6
             }
           },
@@ -2939,23 +2943,25 @@ window.TUFFMC_PROGRESS_TREE = {
               },
               {
                 "id": "mechanics.protocol775.missing_station_menus",
-                "nameZh": "缺失 7 类功能站菜单（铁砧/切石/锻造/织布/制图/砂轮/合成器）",
-                "nameEn": "7 Missing Station Menus (Anvil/Stonecutter/Smithing/Loom/etc.)",
-                "status": "incomplete",
-                "summaryZh": "铁砧、切石机、锻造台、织布机、制图台、砂轮与合成器 7 类功能站尚未接入协议 775 open_screen 与服务端槽位/产物同步。",
-                "summaryEn": "Anvil, Stonecutter, Smithing Table, Loom, Cartography Table, Grindstone, and Crafter menus lack Protocol 775 open_screen and server-side slot/result handlers.",
-                "evidenceZh": "container_menu/*.cpp 仅处理箱类、工作台、熔炉系、附魔、酿造与交易；docs/compatibility.md 明确列出上述 7 类菜单待补。",
-                "evidenceEn": "container_menu/*.cpp only handles containers, crafting, furnaces, enchanting, brewing, and merchant screens; docs/compatibility.md lists all 7 station menus as unimplemented.",
+                "nameZh": "7 类功能站菜单（铁砧/切石/锻造/织布/制图/砂轮/合成器）",
+                "nameEn": "7 Station Menus (Anvil/Stonecutter/Smithing/Loom/Cartography/Grindstone/Crafter)",
+                "status": "done",
+                "summaryZh": "全部 7 类功能站（铁砧 MenuType 8、砂轮 15、切石机 24、锻造台 21、织布机 18、制图台 23、合成器 7 + 实时 CrafterBlockEntity/红石自动合成）已接入协议 775 open_screen、container_set_data、rename_item(48)、container_button_click(17)、container_slot_state_changed(20) 与完整服务端槽位/产物同步。",
+                "summaryEn": "All 7 station screens (Anvil 8, Grindstone 15, Stonecutter 24, Smithing 21, Loom 18, Cartography Table 23, and Crafter 7 with live CrafterBlockEntity and redstone autocrafting) are wired to Protocol 775 open_screen, container_set_data, rename_item(48), container_button_click(17), and container_slot_state_changed(20).",
+                "evidenceZh": "container_menu/{container_menu,station_menu}.cpp、containers.cpp、mechanism_and_misc_blocks.cpp 与 item_wire_codec.cpp 实现；由 station_menus_stage1 与 station_menus_stage2（全仓 119/119 CTest 通过）验证（未跑真实 26.1 客户端/服务端联调差分）。",
+                "evidenceEn": "Implemented in container_menu/{container_menu,station_menu}.cpp, containers.cpp, mechanism_and_misc_blocks.cpp, and item_wire_codec.cpp; verified by station_menus_stage1 and station_menus_stage2 CTest suites (119/119 PASS; no live 26.1 client/server differential run).",
                 "codeRefs": [
                   "src/network/container_menu/container_menu.cpp",
                   "src/network/container_menu/station_menu.cpp",
-                  "docs/compatibility.md",
-                  "docs/protocol775.md"
+                  "src/world/block/entity/containers.cpp",
+                  "src/world/block/blocks/mechanism_and_misc_blocks.cpp",
+                  "tests/station_menus_stage1_tests.cpp",
+                  "tests/station_menus_stage2_tests.cpp"
                 ],
                 "counts": {
-                  "done": 0,
+                  "done": 1,
                   "untested": 0,
-                  "incomplete": 1,
+                  "incomplete": 0,
                   "total": 1
                 }
               },
@@ -2984,27 +2990,27 @@ window.TUFFMC_PROGRESS_TREE = {
             ],
             "status": "incomplete",
             "counts": {
-              "done": 3,
+              "done": 4,
               "untested": 0,
-              "incomplete": 2,
+              "incomplete": 1,
               "total": 5
             }
           }
         ],
         "status": "incomplete",
         "counts": {
-          "done": 32,
-          "untested": 1,
-          "incomplete": 4,
+          "done": 35,
+          "untested": 0,
+          "incomplete": 2,
           "total": 37
         }
       }
     ],
     "status": "incomplete",
     "counts": {
-      "done": 94,
-      "untested": 4,
-      "incomplete": 12,
+      "done": 97,
+      "untested": 3,
+      "incomplete": 10,
       "total": 110
     }
   },
