@@ -384,8 +384,8 @@
         '<div class="wg-kicker"><span class="wg-pulse"></span>' + esc(L.wgKicker) + '</div>' +
         '<code class="bin">' + BENCH.worldgen.bin + '</code>' +
         '<div class="wg-nums">' +
-          '<div class="wg-num"><div><b>190.6</b><span>chunks/s</span></div><em>' + esc(L.wgRaw) + '</em></div>' +
-          '<div class="wg-num lit"><div><b>179.2</b><span>lit chunks/s</span></div><em>' + esc(L.wgLit) + '</em></div>' +
+          '<div class="wg-num"><div><b>787.6</b><span>chunks/s</span></div><em>' + esc(L.wgRaw) + '</em></div>' +
+          '<div class="wg-num lit"><div><b>407.3</b><span>lit chunks/s</span></div><em>' + esc(L.wgLit) + '</em></div>' +
         '</div>' +
         '<p class="wg-desc">' + esc(L.wgDesc) + '</p>' +
       '</div>' +
@@ -427,8 +427,8 @@
     var rows = [{
       zh: '主世界并发生成 + 异步光照', en: 'Overworld generation + async light', bin: BENCH.worldgen.bin, env: 'Release + jemalloc',
       workZh: '32 × 32 = 1,024 个 FULL 区块', workEn: '32 × 32 = 1,024 FULL chunks',
-      resZh: ['<b>190.6 chunks/s</b>', '179.2 lit chunks/s', '5.25 ms/chunk', '峰值 RSS ~840 MiB'],
-      resEn: ['<b>190.6 chunks/s</b>', '179.2 lit chunks/s', '5.25 ms/chunk', '~840 MiB peak RSS']
+      resZh: ['<b>787.6 chunks/s</b>', '407.3 lit chunks/s', '1.27 ms/chunk', '峰值 RSS ~595 MiB'],
+      resEn: ['<b>787.6 chunks/s</b>', '407.3 lit chunks/s', '1.27 ms/chunk', '~595 MiB peak RSS']
     }].concat(BENCH.rows);
     h += '<article class="matrix card"><header class="card-head"><div><h2>' + esc(L.matrix) + '</h2></div></header>' +
       '<div class="table-wrap"><table><thead><tr><th>' + esc(L.thBench) + '</th><th>' + esc(L.thWork) + '</th><th>' + esc(L.thRes) + '</th><th>' + esc(L.thEnv) + '</th></tr></thead><tbody>';
