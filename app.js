@@ -1,72 +1,108 @@
 /*!
- * TuffMC website — routing, i18n, home metrics, quick start copy, benchmarks.
+ * TuffMC website — routing, i18n, home metrics, Fabric + Lithium comparison,
+ * quick start copy, benchmarks.
  */
 (function () {
   'use strict';
 
   var TREE = window.TUFFMC_PROGRESS_TREE;
-  var GH = 'https://github.com/Melationin/TuffMC';
 
   // ---------------------------------------------------------------- i18n
   var I18N = {
     zh: {
       'nav.home': '主页', 'nav.progress': '完成进度', 'nav.benchmarks': '性能测试',
-      'home.lede': '从零开始，用 C++20 重新实现 Minecraft Java Edition 26.1 的高性能服务端。',
-      'home.ctaTree': '探索完成进度树', 'home.ctaBench': '性能基准',
-      'home.tag1': '逐项复刻原版更新顺序', 'home.tag2': '加载票驱动的区块生命周期', 'home.tag3': '并行世界生成 + 异步光照',
-      'hv.wg': '并发世界生成', 'hv.rs': '红石刻中位数', 'hv.ct': 'CTest 回归通过', 'hv.pr': '原生协议版本',
+      'home.h1a': '原版的规则，', 'home.h1b': '原生的速度。',
+      'home.lede': 'TuffMC 以 C++20 从零重写 Minecraft Java Edition 26.1 服务端：逐项复刻原版更新顺序与怪癖，同时摆脱 JVM 的垃圾回收停顿、对象头开销与 JIT 预热。',
+      'home.ctaCompare': '对照 Fabric + Lithium', 'home.ctaTree': '完成进度树', 'home.ctaBench': '性能基准',
+      'spec.target': '目标版本', 'spec.lang': '实现语言', 'spec.blocks': '原版方块', 'spec.be': '骨架方块实体',
+      'spec.mobs': '已建模生物', 'spec.ge': '游戏事件', 'spec.ctest': 'CTest 回归', 'spec.stage': 'Alpha · 源码对照 + C++ 回归',
+      'home.mFeatures': '功能节点已完成', 'home.mBlocks': '原版 26.1 方块', 'home.mTests': '回归套件通过', 'home.mWorldgen': '并行生成 FULL 区块',
+      'cmp.kicker': '对照', 'cmp.title': '为什么对标 Fabric + Lithium',
+      'cmp.sub': 'Paper / Spigot 的部分提速来自放宽原版的红石与更新顺序怪癖；Fabric + Lithium 则坚持与原版行为一致，是 JVM 上忠实优化的标杆——也是 TuffMC 真正的同类。区别只有一个：它运行在 JVM 上，TuffMC 是原生 C++20。',
+      'cmp.qRelaxed': '放宽部分原版行为', 'cmp.qFaithful': '保持原版行为',
+      'cmp.qTuff': '原版语义 · 原生执行', 'cmp.qPaper': '以行为调整换取速度（可配置）', 'cmp.qLithium': '行为基准 · 忠实的 JVM 优化',
+      'cmp.peersTitle': '四种服务端，一张表', 'cmp.leadsTitle': 'Fabric + Lithium 目前领先的地方',
       'arch.kicker': '架构', 'arch.title': '从协议到磁盘',
-      'arch.sub': '模拟核心与网络层严格分离：tuff_core 不包含任何网络头文件，tuff_server 与调试客户端都是独立可选构建。',
+      'arch.sub': '模拟核心与网络层严格分离：tuff_core 不包含任何 tuff/network 头文件；tuff_server 与调试客户端均为独立可选构建。网络断连或积压不会中断核心更新链。',
       'arch.n1': '原版客户端', 'arch.n2': '协议 775 网络层', 'arch.n3': '刻循环 · 加载票', 'arch.n4': '并行在线生成', 'arch.n5': '方块光 / 天空光', 'arch.n6': 'I/O 线程写回',
-      'arch.c1t': '零虚表数据模型', 'arch.c1d': 'Block / BlockEntity / Item 不依赖虚表，统一由 NbtCodec<T> 编解码；分配器经统一入口切换，默认 jemalloc。',
-      'arch.c2t': '加载票与区块生命周期', 'arch.c2d': 'TicketSourceManager 按 26.1 等级传播决定驻留与可刻；WorldChunkManager 异步加载、卸载并写回 Anvil。',
-      'arch.c3t': '逐项复刻的更新顺序', 'arch.c3d': 'shape update、neighborChanged、方块 / 流体计划刻、方块事件、游戏事件与方块实体刻分别处理，以 26.1 源码为依据，不合并为泛化的邻居刷新。',
-      'arch.c4t': '并行世界生成', 'arch.c4d': 'WorldGenScheduler 以多个 worker 在线运行 26.1 密度函数、噪声路由与地表规则，FULL 区块安装进 World。',
-      'arch.c5t': '每维度唯一的光照服务', 'arch.c5d': 'LightService 负责方块光与天空光传播、异步发布与协议增量；生成 worker 投递光照输入，主线程统一提交。',
-      'arch.c6t': '原生协议 775', 'arch.c6d': '协议数据固定来自 26.1 原版导出；方块变化在区块广播阶段合并，网络断连或积压不会中断核心更新链。',
-      'qs.kicker': '上手',
-      'home.mFeatures': '功能节点已完成', 'home.mTests': 'CTest 回归通过', 'home.mWorldgen': '主世界并发生成', 'home.mLicense': '开源许可',
-      'qs.title': '快速开始',
+      'arch.c1t': '零虚表数据模型', 'arch.c1d': 'Block / BlockEntity / Item 不依赖虚表；编译期 NbtCodec<T> 统一编解码，热路径没有运行时反射。',
+      'arch.c2t': '压位区块与稠密标签', 'arch.c2d': 'ChunkSection 以最小位宽压位存储；WorldTagBundle 用稠密位集统一 Block / Item / EntityType / Biome / Structure 标签，O(1) 查询。',
+      'arch.c3t': '加载票与区块生命周期', 'arch.c3d': 'TicketSourceManager 按 26.1 等级传播决定驻留与可刻；WorldChunkManager 异步加载、卸载并写回 Anvil。',
+      'arch.c4t': '并行世界生成', 'arch.c4d': 'WorldGenScheduler 以多个 worker 运行 26.1 密度函数、噪声路由与地表规则，SIMD 噪声内核，FULL 区块安装进 World。',
+      'arch.c5t': '每维度唯一的光照服务', 'arch.c5d': 'LightService 经无锁 SPSC 队列接收输入，直接读取实时 shared_ptr<const BaseChunk>，不保留几何镜像；异步发布协议增量。',
+      'arch.c6t': '原生协议 775', 'arch.c6d': '协议数据固定来自 26.1 原版导出，不猜数值 ID；普通方块变化在区块广播阶段合并，成功方块事件立即发送。',
+      'arch.chan': '八条独立建模的更新通道——不合并为泛化的邻居刷新。',
+      'st.kicker': '边界', 'st.title': '我们声称什么，不声称什么',
+      'st.sub': '兼容性结论分三层：26.1 源码对照、C++ 回归测试、真实 26.1 服务端差分。第三层尚未全量完成之前，TuffMC 不声称与原版等价。',
+      'st.l1': '源码对照', 'st.l1d': '以只读 26.1 Java 源码为行为依据，包括原版漏洞',
+      'st.l2': 'C++ 回归测试', 'st.l2d': '153 / 153 项 CTest，带实际行为断言',
+      'st.l3': '真实服务端差分', 'st.l3d': '与 26.1 JVM 服务端全量在线差分与长期多人压测',
+      'st.done': '已覆盖', 'st.open': '进行中',
+      'st.haveT': '已闭环',
+      'st.h1': '1,168 / 1,168 方块 · 29,873 个状态', 'st.h2': '49 / 49 方块实体，0 骨架',
+      'st.h3': '89 种已建模生物 · 寻路与 AI · 自然刷怪', 'st.h4': '60 项 GameEvent + VibrationSystem · 幽匿系列',
+      'st.h5': '加载票、异步 Anvil 持久化与 LightService', 'st.h6': '原生协议 775 服务端与 Brigadier 命令系统',
+      'st.notT': '尚未声称',
+      'st.n1': '与真实 26.1 JVM 服务端的全量在线差分', 'st.n2': '长期多人生存压测与生产部署',
+      'st.n3': '原生插件 / 模组 API', 'st.n4': '少量 // TODO：客户端粒子音效细节、部分数据包扩展',
+      'qs.kicker': '上手', 'qs.title': '快速开始',
       'qs.sub': 'TuffMC 不分发任何 Mojang 资产。三步：从你自备的官方 26.1 server.jar 提取资产、构建、运行。',
-      'qs.s1': '提取原版资产',
-      'qs.s1d': '用 <code>scripts/extract_assets.py</code> 读取你自己的官方 26.1 <code>server.jar</code>，并校验固定哈希。',
-      'qs.s2': '构建并运行 CTest', 'qs.s2d': 'CMake + Ninja 的 Release 构建，默认链接 jemalloc；完整回归共 148 项。',
-      'qs.s3': '启动 tuff_server', 'qs.s3d': '原生协议 775 服务端：加载票驱动的 Anvil 存档与在线世界生成，用 26.1 客户端直接连接。',
+      'qs.s1': '提取原版资产', 'qs.s1d': '用 <code>scripts/extract_assets.py</code> 读取你自己的官方 26.1 <code>server.jar</code>，并校验固定哈希。',
+      'qs.s2': '构建并运行 CTest', 'qs.s2d': 'CMake + Ninja 的 Release 构建，默认链接 jemalloc；完整回归共 153 项。',
+      'qs.s3': '启动 tuff_server', 'qs.s3d': '加载票驱动的 Anvil 存档与在线世界生成，用 26.1 客户端直接连接。',
       'copy': '复制', 'copied': '已复制', 'copyFail': '复制失败，请手动选择',
       'bench.kicker': '性能基准', 'bench.title': '隔离子系统基准',
       'bench.sub': '六项实测数据，全部来自仓库内的基准程序，可在本地复现。',
-      'footer.prealpha': 'Pre-Alpha · 暂不适合替代正式生存服', 'footer.repo': 'GitHub 仓库', 'footer.docs': '文档', 'footer.site': '网站源码',
+      'footer.prealpha': 'Alpha · 暂不适合替代正式生存服', 'footer.repo': 'GitHub 仓库', 'footer.docs': '文档', 'footer.site': '网站源码',
       'footer.disclaimer': '非官方 Minecraft 服务端项目，与 Mojang AB 及 Microsoft 无关。Minecraft 是 Mojang Synergies AB 的商标。',
       'title.home': 'TuffMC — Minecraft Java Edition 26.1 · C++20 服务端',
       'title.progress': '完成进度 · TuffMC', 'title.benchmarks': '性能测试 · TuffMC'
     },
     en: {
       'nav.home': 'Home', 'nav.progress': 'Progress', 'nav.benchmarks': 'Benchmarks',
-      'home.lede': 'A high-performance Minecraft Java Edition 26.1 server, rebuilt from scratch in C++20.',
-      'home.ctaTree': 'Explore the progress tree', 'home.ctaBench': 'Benchmarks',
-      'home.tag1': 'Vanilla update order, case by case', 'home.tag2': 'Ticket-driven chunk lifecycle', 'home.tag3': 'Parallel worldgen + async light',
-      'hv.wg': 'parallel worldgen', 'hv.rs': 'redstone tick median', 'hv.ct': 'CTest suites passing', 'hv.pr': 'native protocol',
+      'home.h1a': 'Vanilla rules.', 'home.h1b': 'Native speed.',
+      'home.lede': 'TuffMC rebuilds the Minecraft Java Edition 26.1 server from scratch in C++20 — replicating vanilla update order and quirks case by case, without the JVM\'s GC pauses, object headers or JIT warm-up.',
+      'home.ctaCompare': 'Compare with Fabric + Lithium', 'home.ctaTree': 'Progress tree', 'home.ctaBench': 'Benchmarks',
+      'spec.target': 'Target', 'spec.lang': 'Language', 'spec.blocks': 'Vanilla blocks', 'spec.be': 'Skeleton block entities',
+      'spec.mobs': 'Modeled mobs', 'spec.ge': 'Game events', 'spec.ctest': 'CTest suites', 'spec.stage': 'Alpha · source parity + C++ regression',
+      'home.mFeatures': 'feature nodes complete', 'home.mBlocks': 'vanilla 26.1 blocks', 'home.mTests': 'regression suites passing', 'home.mWorldgen': 'parallel FULL-chunk generation',
+      'cmp.kicker': 'Compare', 'cmp.title': 'Why Fabric + Lithium is our benchmark',
+      'cmp.sub': 'Paper / Spigot gain part of their speed by relaxing vanilla redstone and update-order quirks. Fabric + Lithium refuses to: it is the gold standard for vanilla-faithful optimization on the JVM — and TuffMC\'s true peer. One difference remains: it runs on the JVM, TuffMC is native C++20.',
+      'cmp.qRelaxed': 'Relaxes some vanilla behaviour', 'cmp.qFaithful': 'Preserves vanilla behaviour',
+      'cmp.qTuff': 'Vanilla semantics · native execution', 'cmp.qPaper': 'Trades behaviour for speed (configurable)', 'cmp.qLithium': 'The reference · faithful JVM optimization',
+      'cmp.peersTitle': 'Four servers, one table', 'cmp.leadsTitle': 'Where Fabric + Lithium leads today',
       'arch.kicker': 'Architecture', 'arch.title': 'From the wire to the disk',
-      'arch.sub': 'The simulation core is strictly separated from networking: tuff_core includes no network headers, and tuff_server and the debug client are independent, optional builds.',
+      'arch.sub': 'The simulation core is strictly separated from networking: tuff_core includes no tuff/network headers; tuff_server and the debug client are independent, optional builds. Disconnects or backlog never stall the core update chain.',
       'arch.n1': 'vanilla client', 'arch.n2': 'protocol 775 layer', 'arch.n3': 'tick loop · tickets', 'arch.n4': 'parallel online gen', 'arch.n5': 'block / sky light', 'arch.n6': 'I/O-thread write-back',
-      'arch.c1t': 'Zero-vtable data model', 'arch.c1d': 'Block / BlockEntity / Item avoid virtual tables and share a single NbtCodec<T>; the allocator is switched through one entry point and defaults to jemalloc.',
-      'arch.c2t': 'Tickets & chunk lifecycle', 'arch.c2d': 'TicketSourceManager propagates 26.1 levels to decide residency and ticking; WorldChunkManager loads, unloads and writes back Anvil asynchronously.',
-      'arch.c3t': 'Update order, replicated case by case', 'arch.c3d': 'Shape updates, neighborChanged, scheduled block / fluid ticks, block events, game events and block-entity ticks are handled separately, following the 26.1 source instead of a generic neighbour refresh.',
-      'arch.c4t': 'Parallel world generation', 'arch.c4d': 'WorldGenScheduler runs 26.1 density functions, noise routing and surface rules online across worker threads, installing FULL chunks into the World.',
-      'arch.c5t': 'One light service per dimension', 'arch.c5d': 'LightService owns block- and sky-light propagation, async publishing and protocol deltas; generation workers post light inputs that the main thread commits.',
-      'arch.c6t': 'Native protocol 775', 'arch.c6d': 'Protocol data is pinned to the 26.1 vanilla export; block changes are merged at chunk-broadcast time, and disconnects or backlog never stall the core update chain.',
-      'qs.kicker': 'Get started',
-      'home.mFeatures': 'feature nodes complete', 'home.mTests': 'CTest suites passing', 'home.mWorldgen': 'Overworld generation', 'home.mLicense': 'Open-source license',
-      'qs.title': 'Quick start',
+      'arch.c1t': 'Zero-vtable data model', 'arch.c1d': 'Block / BlockEntity / Item avoid virtual tables; a compile-time NbtCodec<T> handles all encoding — no runtime reflection on hot paths.',
+      'arch.c2t': 'Packed chunks, dense tags', 'arch.c2d': 'ChunkSection stores states at minimum bit width; WorldTagBundle unifies Block / Item / EntityType / Biome / Structure tags as dense bitsets with O(1) lookups.',
+      'arch.c3t': 'Tickets & chunk lifecycle', 'arch.c3d': 'TicketSourceManager propagates 26.1 levels to decide residency and ticking; WorldChunkManager loads, unloads and writes back Anvil asynchronously.',
+      'arch.c4t': 'Parallel world generation', 'arch.c4d': 'WorldGenScheduler runs 26.1 density functions, noise routing and surface rules across worker threads with SIMD noise kernels, installing FULL chunks into the World.',
+      'arch.c5t': 'One light service per dimension', 'arch.c5d': 'LightService receives inputs over lock-free SPSC queues and reads live shared_ptr<const BaseChunk> handles directly — no geometry mirror — publishing protocol deltas asynchronously.',
+      'arch.c6t': 'Native protocol 775', 'arch.c6d': 'Protocol data is pinned to the 26.1 vanilla export, never guessed; block changes merge at chunk-broadcast time while successful block events are sent immediately.',
+      'arch.chan': 'Eight separately modeled update channels — never collapsed into a generic neighbour refresh.',
+      'st.kicker': 'Boundaries', 'st.title': 'What we claim, and what we don\'t',
+      'st.sub': 'Compatibility is judged on three levels: 26.1 source parity, C++ regression tests, and differential runs against a real 26.1 server. Until the third is complete, TuffMC does not claim vanilla equivalence.',
+      'st.l1': 'Source parity', 'st.l1d': 'Behaviour follows the read-only 26.1 Java source, vanilla bugs included',
+      'st.l2': 'C++ regression', 'st.l2d': '153 / 153 CTest suites with real behavioural assertions',
+      'st.l3': 'Live differential', 'st.l3d': 'Full online diffing against the 26.1 JVM server and long-run multiplayer soak',
+      'st.done': 'covered', 'st.open': 'in progress',
+      'st.haveT': 'Closed out',
+      'st.h1': '1,168 / 1,168 blocks · 29,873 states', 'st.h2': '49 / 49 block entities, 0 skeletons',
+      'st.h3': '89 modeled mob types · pathfinding & AI · natural spawning', 'st.h4': '60 GameEvents + VibrationSystem · sculk family',
+      'st.h5': 'Tickets, async Anvil persistence and LightService', 'st.h6': 'Native protocol 775 server and Brigadier commands',
+      'st.notT': 'Not yet claimed',
+      'st.n1': 'Full online differential against a real 26.1 JVM server', 'st.n2': 'Long-run multiplayer survival soak and production use',
+      'st.n3': 'A native plugin / mod API', 'st.n4': 'A few // TODOs: client particle & sound details, some datapack extensions',
+      'qs.kicker': 'Get started', 'qs.title': 'Quick start',
       'qs.sub': 'TuffMC ships no Mojang assets. Three steps: extract from your own official 26.1 server.jar, build, run.',
-      'qs.s1': 'Extract vanilla assets',
-      'qs.s1d': '<code>scripts/extract_assets.py</code> reads your own official 26.1 <code>server.jar</code> and verifies pinned hashes.',
-      'qs.s2': 'Build & run CTest', 'qs.s2d': 'Release build with CMake + Ninja, linked against jemalloc by default; 148 regression suites.',
-      'qs.s3': 'Launch tuff_server', 'qs.s3d': 'Native protocol 775 server with ticket-driven Anvil storage and live world generation. Connect with a 26.1 client.',
+      'qs.s1': 'Extract vanilla assets', 'qs.s1d': '<code>scripts/extract_assets.py</code> reads your own official 26.1 <code>server.jar</code> and verifies pinned hashes.',
+      'qs.s2': 'Build & run CTest', 'qs.s2d': 'Release build with CMake + Ninja, linked against jemalloc by default; 153 regression suites.',
+      'qs.s3': 'Launch tuff_server', 'qs.s3d': 'Ticket-driven Anvil storage with live world generation. Connect with a 26.1 client.',
       'copy': 'Copy', 'copied': 'Copied', 'copyFail': 'Copy failed — please select manually',
       'bench.kicker': 'Benchmarks', 'bench.title': 'Isolated subsystem benchmarks',
       'bench.sub': 'Six measured results, all produced by benchmark programs in the repository and reproducible locally.',
-      'footer.prealpha': 'Pre-alpha · not yet a production survival server', 'footer.repo': 'GitHub', 'footer.docs': 'Docs', 'footer.site': 'Website source',
+      'footer.prealpha': 'Alpha · not yet a production survival server', 'footer.repo': 'GitHub', 'footer.docs': 'Docs', 'footer.site': 'Website source',
       'footer.disclaimer': 'Unofficial Minecraft server project, not affiliated with Mojang AB or Microsoft. Minecraft is a trademark of Mojang Synergies AB.',
       'title.home': 'TuffMC — Minecraft Java Edition 26.1 · C++20 server',
       'title.progress': 'Progress · TuffMC', 'title.benchmarks': 'Benchmarks · TuffMC'
@@ -80,12 +116,218 @@
   } catch (e) { /* storage unavailable */ }
 
   function t(k) { return (I18N[lang] && I18N[lang][k]) || I18N.zh[k] || k; }
+  function L(o) { return o[lang] || o.zh; }
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
 
+  // ---------------------------------------------------------------- Fabric + Lithium comparison
+  // Architectural comparison only. No cross-server benchmark numbers are shown:
+  // a same-hardware end-to-end run against Fabric + Lithium has not been done.
+  function track(cls, n) { var s = ''; for (var i = 0; i < n; i++) s += '<i class="' + cls + '"></i>'; return s; }
+  var DIAGRAMS = {
+    layout: function () {
+      var jvm = '';
+      for (var i = 0; i < 5; i++) jvm += '<i class="h"></i><i></i><i class="p"></i>' + (i < 4 ? '<i class="gap"></i>' : '');
+      return dg([
+        ['JVM · Object[]', jvm],
+        ['TuffMC · ChunkSection', track('a', 18)]
+      ], { zh: '示意图 · 非实测：对象头（深灰）+ 引用跳转（虚线） vs 连续的最小位宽压位存储', en: 'Schematic, not measured: object headers (dark) + reference hops (dashed) vs contiguous minimum-bit-width packing' });
+    },
+    threads: function () {
+      return dg([
+        ['main · tick', track('a', 16)],
+        ['WorldGen ×N', track('w', 5) + '<i class="gap"></i>' + track('w', 6) + '<i class="gap"></i>' + track('w', 4)],
+        ['LightService', '<i class="gap"></i>' + track('s', 7) + '<i class="gap"></i><i class="gap"></i>' + track('s', 6)],
+        ['Anvil I/O', '<i class="gap"></i><i class="gap"></i>' + track('', 3) + '<i class="gap"></i><i class="gap"></i><i class="gap"></i>' + track('', 4)]
+      ], { zh: '示意图 · TuffMC 线程分工：主线程推进刻，生成 / 光照 / 存盘各自在独立线程推进', en: 'Schematic · TuffMC threading: the main thread ticks; generation, light and storage advance on their own threads' });
+    },
+    warmup: function () {
+      return dg([
+        ['JVM · JIT', '<span class="dg-track ramp" style="display:contents">' + track('a', 12) + '</span>'],
+        ['TuffMC · AOT', track('a', 12)]
+      ], { zh: '示意图 · 非实测：JIT 预热期（渐变）vs 提前编译的原生代码', en: 'Schematic, not measured: JIT warm-up (fading in) vs ahead-of-time compiled native code' });
+    }
+  };
+  function dg(rows, cap) {
+    return '<div class="dg" aria-hidden="true">' + rows.map(function (r) {
+      var ramp = r[1].indexOf('ramp') >= 0;
+      var inner = ramp ? r[1].replace(/^<span[^>]*>|<\/span>$/g, '') : r[1];
+      return '<div class="dg-row"><span class="dg-label">' + esc(r[0]) + '</span><div class="dg-track' + (ramp ? ' ramp' : '') + '">' + inner + '</div></div>';
+    }).join('') + '<div class="dg-cap">' + esc(L(cap)) + '</div></div>';
+  }
+
+  var CMP = [
+    {
+      zh: {
+        t: '内存回收', s: 'GC 与尾延迟',
+        lede: '红石机器与实体密集场景最怕的不是平均刻耗时，而是偶发的长刻。尾延迟取决于内存如何被回收。',
+        jvm: '对象分配在 Java 堆上，由 G1 / ZGC 等收集器回收。Lithium 大幅减少了热路径分配，但回收停顿、写屏障与堆调优仍由 JVM 决定。',
+        tuff: '没有垃圾回收器。值类型与 unique_ptr / shared_ptr 显式归属，分配器经 allocator.hpp 统一切换，默认 jemalloc；释放发生在确定的位置，不存在 stop-the-world 停顿。',
+        v: '释放时机由代码决定，刻耗时的尾部不受收集器调度影响。'
+      },
+      en: {
+        t: 'Memory reclamation', s: 'GC and tail latency',
+        lede: 'Heavy redstone and entity-dense worlds don\'t suffer from the average tick — they suffer from the occasional long one. Tail latency depends on how memory is reclaimed.',
+        jvm: 'Objects live on the Java heap and are reclaimed by collectors such as G1 or ZGC. Lithium removes a lot of hot-path allocation, but pauses, write barriers and heap tuning remain the JVM\'s call.',
+        tuff: 'There is no garbage collector. Value types and unique_ptr / shared_ptr give explicit ownership; the allocator is switched in one place (allocator.hpp) and defaults to jemalloc. Memory is freed at deterministic points — no stop-the-world pauses.',
+        v: 'Release points are decided by code, so the tick-time tail is never shaped by a collector\'s schedule.'
+      },
+      jt: ['G1 / ZGC', 'write barriers', '-Xmx'], tt: ['jemalloc', 'value types', 'unique_ptr / shared_ptr']
+    },
+    {
+      zh: {
+        t: '数据布局', s: '对象头、虚分派与缓存',
+        lede: '服务端的大部分时间花在遍历方块、状态与标签上——这首先是内存带宽问题，其次才是算法问题。',
+        jvm: 'Java 对象各带 12–16 字节对象头，引用即一次指针跳转；方块行为经虚方法分派，依赖 JIT 内联单态调用点。Lithium 用缓存与查表削减了大量开销，但对象模型本身不变。',
+        tuff: '零虚表 Block / BlockEntity / Item；ChunkSection 以最小位宽压位存储；WorldTagBundle 用稠密位集统一五类标签，O(1) 查询，常驻约 37–40 KB；编译期 NbtCodec<T> 取代运行时反射。',
+        v: '同样的数据占用更少的缓存行，热循环里更少的分支与跳转。'
+      },
+      en: {
+        t: 'Data layout', s: 'Headers, dispatch and cache',
+        lede: 'Most server time is spent walking blocks, states and tags — a memory-bandwidth problem first, an algorithmic one second.',
+        jvm: 'Every Java object carries a 12–16 byte header and every reference is a pointer hop; block behaviour goes through virtual dispatch and relies on the JIT inlining monomorphic call sites. Lithium cuts much of the cost with caches and lookup tables, but the object model stays.',
+        tuff: 'Zero-vtable Block / BlockEntity / Item; ChunkSection packed at minimum bit width; WorldTagBundle unifies five tag registries as dense bitsets with O(1) lookups in roughly 37–40 KB; a compile-time NbtCodec<T> replaces runtime reflection.',
+        v: 'The same data spans fewer cache lines, with fewer branches and hops in hot loops.'
+      },
+      jt: ['object headers', 'virtual dispatch', 'JIT inlining'], tt: ['zero-vtable', 'packed ChunkSection', 'WorldTagBundle', 'NbtCodec<T>'],
+      dg: 'layout'
+    },
+    {
+      zh: {
+        t: '并行管线', s: '世界生成、光照与 I/O',
+        lede: '生成、光照与存盘彼此独立，却常常与主刻争抢同一条线程。',
+        jvm: '原版以服务器主线程为中心；Lithium 专注于在不改变行为的前提下优化游戏逻辑热路径。更激进的并行生成与光照通常由 C2ME、ScalableLux 等额外模组提供。',
+        tuff: 'WorldGenScheduler 以多个 worker 并行在线生成，噪声与地形内核使用 SIMD；每维度唯一的 LightService 经无锁 SPSC 队列接收输入，直接读取实时区块句柄而非几何镜像；WorldChunkManager 的专用 I/O 线程异步写回 Anvil。',
+        v: '1,024 个 FULL 区块：纯生成 787.6 chunks/s，含异步光照 407.3 chunks/s（离线基准）。'
+      },
+      en: {
+        t: 'Parallel pipelines', s: 'Generation, light and I/O',
+        lede: 'Generation, lighting and storage are independent of each other, yet they often compete with the tick for the same thread.',
+        jvm: 'Vanilla is centred on the server thread; Lithium focuses on game-logic hot paths without changing behaviour. More aggressive parallel generation and lighting usually come from extra mods such as C2ME or ScalableLux.',
+        tuff: 'WorldGenScheduler generates online across worker threads with SIMD noise and terrain kernels; one LightService per dimension takes inputs over lock-free SPSC queues and reads live chunk handles instead of a geometry mirror; WorldChunkManager writes Anvil back on a dedicated I/O thread.',
+        v: '1,024 FULL chunks: 787.6 chunks/s raw, 407.3 chunks/s with async light (offline benchmark).'
+      },
+      jt: ['server thread', 'C2ME / ScalableLux (mods)'], tt: ['WorldGenScheduler', 'SIMD', 'lock-free SPSC', 'async Anvil I/O'],
+      dg: 'threads'
+    },
+    {
+      zh: {
+        t: '启动与占用', s: 'JIT 预热与堆',
+        lede: '每一次重启、扩容与测试循环，都在为启动时间买单。',
+        jvm: '需要启动 JVM、加载类并经历 JIT 预热，峰值性能在运行一段时间后才达到；堆上限需要预先配置。',
+        tuff: '单一原生二进制，提前编译（AOT），启动即以编译后的代码运行，没有 JIT 预热阶段；内存随实际驻留的区块增长，不需要预留堆。',
+        v: '冷启动即稳态——对短生命周期的测试与差分运行尤其友好。'
+      },
+      en: {
+        t: 'Startup & footprint', s: 'JIT warm-up and heap',
+        lede: 'Every restart, scale-out and test loop pays for startup time.',
+        jvm: 'The JVM has to boot, load classes and go through JIT warm-up; peak performance arrives after a while. The heap ceiling must be sized up front.',
+        tuff: 'A single native binary, compiled ahead of time: it runs compiled code from the first tick with no warm-up phase, and memory grows with the chunks actually resident — no heap to reserve.',
+        v: 'Cold start is steady state — especially useful for short-lived test and differential runs.'
+      },
+      jt: ['class loading', 'JIT warm-up', 'heap sizing'], tt: ['native binary', 'AOT', 'no warm-up'],
+      dg: 'warmup'
+    },
+    {
+      zh: {
+        t: '同一部法律', s: '与原版行为一致',
+        lede: '速度从来不是用规则换来的：两者都把“与原版一致”放在优化之前。',
+        jvm: 'Lithium 的明确目标是不改变原版行为：优化必须产生与原版相同的结果，红石与更新顺序的怪癖得以保留。',
+        tuff: '以只读 26.1 Java 源码为依据：shape update、neighborChanged、方块 / 流体计划刻、BlockEvent、GameEvent 与方块实体刻分别建模，保留活塞与更新顺序怪癖，连原版漏洞也照样复刻。',
+        v: '这正是 TuffMC 对标 Fabric + Lithium，而不是 Paper 的原因。'
+      },
+      en: {
+        t: 'The same law', s: 'Vanilla-identical behaviour',
+        lede: 'Speed is never bought with rules: both put "behave exactly like vanilla" before any optimization.',
+        jvm: 'Lithium\'s stated goal is to leave vanilla behaviour unchanged: optimizations must produce vanilla\'s results, keeping redstone and update-order quirks intact.',
+        tuff: 'Built against the read-only 26.1 Java source: shape updates, neighborChanged, scheduled block / fluid ticks, BlockEvent, GameEvent and block-entity ticks are modeled separately, piston and update-order quirks preserved — vanilla bugs included.',
+        v: 'This is exactly why TuffMC measures itself against Fabric + Lithium rather than Paper.'
+      },
+      jt: ['vanilla parity', 'quirks preserved'], tt: ['8 update channels', 'piston quirks', '26.1 source']
+    }
+  ];
+
+  var PEERS = {
+    head: ['Vanilla', 'Paper / Spigot', 'Fabric + Lithium', 'TuffMC'],
+    rows: [
+      { zh: '运行时', en: 'Runtime', c: [['JVM'], ['JVM'], ['JVM'], ['原生 C++20', 'Native C++20']] },
+      { zh: '内存管理', en: 'Memory', c: [['GC'], ['GC'], ['GC'], ['jemalloc · 显式归属', 'jemalloc · explicit ownership']] },
+      { zh: '原版行为', en: 'Vanilla behaviour', c: [['基准', 'Reference'], ['部分调整（可配置）', 'Partly adjusted (configurable)'], ['保持一致', 'Preserved'], ['保持一致（源码对照 + CTest）', 'Preserved (source parity + CTest)']] },
+      { zh: '扩展', en: 'Extensibility', c: [['数据包', 'Datapacks'], ['Bukkit / Paper 插件', 'Bukkit / Paper plugins'], ['Fabric 模组', 'Fabric mods'], ['尚无插件 API', 'No plugin API yet']] },
+      { zh: '成熟度', en: 'Maturity', c: [['官方', 'Official'], ['生产级', 'Production'], ['生产级', 'Production'], ['Alpha']] }
+    ]
+  };
+
+  var LEADS = [
+    { zh: ['成熟的模组生态', 'Fabric API 与大量现成模组；TuffMC 目前没有原生插件 / 模组 API。'],
+      en: ['A mature mod ecosystem', 'Fabric API and a large catalogue of existing mods; TuffMC has no native plugin / mod API yet.'] },
+    { zh: ['久经考验的完整性', '多年线上生存与多人运营验证；TuffMC 处于 Alpha，尚未完成与 26.1 JVM 服务端的全量在线差分与长期压测。'],
+      en: ['Battle-tested completeness', 'Years of real survival and multiplayer operation; TuffMC is Alpha and has not finished full online diffing against the 26.1 JVM server or long-run soak tests.'] },
+    { zh: ['天然的行为基线', 'Lithium 修改的就是原版代码；TuffMC 的一致性来自逐项源码对照与 153 项回归测试，需要持续证明。'],
+      en: ['A built-in behavioural baseline', 'Lithium patches the vanilla code itself; TuffMC\'s parity comes from case-by-case source comparison and 153 regression suites, and has to keep being proven.'] },
+    { zh: ['尚无同机对比数据', '我们还没有在同一硬件上与 Fabric + Lithium 做端到端基准，因此这里只做架构对照，不给出对比数字。'],
+      en: ['No same-hardware numbers yet', 'We have not yet run an end-to-end benchmark against Fabric + Lithium on identical hardware, so this section compares architecture only and shows no head-to-head figures.'] }
+  ];
+
+  var cmpIdx = 0;
+  function renderCompare(animate) {
+    var tabs = document.getElementById('cmp-tabs');
+    var panel = document.getElementById('cmp-panel');
+    if (!tabs || !panel) return;
+    tabs.innerHTML = CMP.map(function (d, i) {
+      var x = L(d);
+      return '<button type="button" class="ex-tab" role="tab" id="cmp-tab-' + i + '" aria-controls="cmp-panel" data-i="' + i + '" aria-selected="' + (i === cmpIdx) + '" tabindex="' + (i === cmpIdx ? 0 : -1) + '">' +
+        '<span class="n">0' + (i + 1) + '</span><span><b>' + esc(x.t) + '</b><small>' + esc(x.s) + '</small></span></button>';
+    }).join('');
+    var d = CMP[cmpIdx], x = L(d);
+    var tags = function (a) { return '<ul class="ex-tags">' + a.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul>'; };
+    panel.setAttribute('aria-labelledby', 'cmp-tab-' + cmpIdx);
+    panel.innerHTML = '<h3>' + esc(x.t) + '</h3><p class="ex-lede">' + esc(x.lede) + '</p>' +
+      '<div class="ex-vs">' +
+        '<div class="ex-side"><span class="mono-k">Fabric + Lithium · JVM</span><p>' + esc(x.jvm) + '</p>' + tags(d.jt) + '</div>' +
+        '<div class="ex-side is-tuff"><span class="mono-k">TuffMC · C++20</span><p>' + esc(x.tuff) + '</p>' + tags(d.tt) + '</div>' +
+      '</div>' +
+      (d.dg ? DIAGRAMS[d.dg]() : '') +
+      '<p class="ex-verdict">' + esc(x.v) + '</p>';
+    if (animate) { panel.classList.remove('swap'); void panel.offsetWidth; panel.classList.add('swap'); }
+
+    var peers = document.getElementById('peers');
+    if (peers) {
+      var h = '<table><thead><tr><th></th>' + PEERS.head.map(function (n, i) {
+        return '<th' + (i === 3 ? ' class="is-tuff"' : '') + '>' + esc(n) + '</th>';
+      }).join('') + '</tr></thead><tbody>';
+      PEERS.rows.forEach(function (r) {
+        h += '<tr><td>' + esc(L(r)) + '</td>' + r.c.map(function (c, i) {
+          return '<td' + (i === 3 ? ' class="is-tuff"' : '') + '>' + esc(lang === 'en' && c[1] ? c[1] : c[0]) + '</td>';
+        }).join('') + '</tr>';
+      });
+      peers.innerHTML = h + '</tbody></table>';
+    }
+    var leads = document.getElementById('leads');
+    if (leads) leads.innerHTML = LEADS.map(function (l) { var y = L(l); return '<li><b>' + esc(y[0]) + '</b><span>' + esc(y[1]) + '</span></li>'; }).join('');
+  }
+  function selectCmp(i, focus) {
+    cmpIdx = (i + CMP.length) % CMP.length;
+    renderCompare(true);
+    if (focus) { var b = document.getElementById('cmp-tab-' + cmpIdx); if (b) b.focus(); }
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.ex-tab');
+    if (b) selectCmp(+b.getAttribute('data-i'));
+  });
+  document.addEventListener('keydown', function (e) {
+    if (!e.target.closest || !e.target.closest('#cmp-tabs')) return;
+    var k = e.key;
+    if (k === 'ArrowDown' || k === 'ArrowRight') { e.preventDefault(); selectCmp(cmpIdx + 1, true); }
+    else if (k === 'ArrowUp' || k === 'ArrowLeft') { e.preventDefault(); selectCmp(cmpIdx - 1, true); }
+    else if (k === 'Home') { e.preventDefault(); selectCmp(0, true); }
+    else if (k === 'End') { e.preventDefault(); selectCmp(CMP.length - 1, true); }
+  });
+
+  // ---------------------------------------------------------------- apply i18n
   function applyI18n() {
     document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
     document.querySelectorAll('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
@@ -95,6 +337,7 @@
       b.classList.toggle('on', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
+    renderCompare(false);
     renderBench();
     document.title = t('title.' + currentRoute);
     if (graph) graph.setLang(lang);
@@ -119,13 +362,6 @@
       var on = v.getAttribute('data-view') === route;
       v.hidden = !on;
       v.classList.toggle('active', on);
-      if (on && (prev !== route || force)) {
-        v.classList.remove('enter');
-        void v.offsetWidth;
-        v.classList.add('enter');
-        clearTimeout(v._enterTimer);
-        v._enterTimer = setTimeout(function () { v.classList.remove('enter'); }, 1400);
-      }
     });
     document.querySelectorAll('[data-route-link]').forEach(function (a) {
       var on = a.getAttribute('data-route-link') === route;
@@ -137,6 +373,7 @@
     if (route === 'progress') ensureGraph();
     if (route === 'benchmarks' && (prev !== route || force)) drawChunkGrid(document.querySelector('#bench .wg-grid'));
     if (prev !== route) window.scrollTo(0, 0);
+    onScroll();
   }
 
   function moveIndicator() {
@@ -158,8 +395,21 @@
     requestAnimationFrame(function () { graph.show(); });
   }
 
+  // In-page anchors on the home view (do not change the route hash).
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('[data-scroll]');
+    if (!a) return;
+    var el = document.getElementById(a.getAttribute('data-scroll'));
+    if (!el) return;
+    e.preventDefault();
+    if (currentRoute !== 'home') { location.hash = '#home'; }
+    requestAnimationFrame(function () { el.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'start' }); });
+  });
+
   // ---------------------------------------------------------------- home metrics
   var REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  function fmtNum(v, dec) { return dec ? v.toFixed(dec) : Math.round(v).toLocaleString('en-US'); }
 
   // Animate a number from 0 to its final value; the final value is always what remains in the DOM.
   function countUp(el, to) {
@@ -167,18 +417,19 @@
     var dec = str.indexOf('.') >= 0 ? str.split('.')[1].length : 0;
     var target = parseFloat(str);
     if (!el || isNaN(target)) return;
-    if (REDUCED || !window.requestAnimationFrame) { el.textContent = str; return; }
+    var fin = fmtNum(target, dec);
+    if (REDUCED || !window.requestAnimationFrame) { el.textContent = fin; return; }
     var t0 = 0, dur = 1100;
     var step = function (now) {
       if (!t0) t0 = now;
       var p = Math.min(1, (now - t0) / dur);
       var e = 1 - Math.pow(1 - p, 4);
-      el.textContent = p >= 1 ? str : (target * e).toFixed(dec);
+      el.textContent = p >= 1 ? fin : fmtNum(target * e, dec);
       if (p < 1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
     // Never leave an intermediate value behind if rAF is throttled (background tab, headless capture).
-    setTimeout(function () { t0 = -1e9; el.textContent = str; }, dur + 250);
+    setTimeout(function () { t0 = -1e9; el.textContent = fin; }, dur + 250);
   }
 
   function renderMetrics() {
@@ -195,7 +446,6 @@
     document.querySelectorAll('.metrics [data-count]').forEach(function (el) { countUp(el, el.getAttribute('data-count')); });
   }
 
-  // ---------------------------------------------------------------- reveal, spotlight, parallax
   function initReveal() {
     var els = document.querySelectorAll('[data-reveal]');
     if (REDUCED || !('IntersectionObserver' in window)) return;
@@ -204,40 +454,8 @@
       entries.forEach(function (en) {
         if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
       });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.06 });
     els.forEach(function (el) { io.observe(el); });
-  }
-
-  // Cursor-following light on elevated surfaces.
-  document.addEventListener('pointermove', function (e) {
-    if (e.pointerType && e.pointerType !== 'mouse') return;
-    var el = e.target.closest && e.target.closest('.metric, .card, .arch-card, .qs-step, .hv-chip');
-    if (!el) return;
-    var r = el.getBoundingClientRect();
-    el.style.setProperty('--mx', (e.clientX - r.left) + 'px');
-    el.style.setProperty('--my', (e.clientY - r.top) + 'px');
-  }, { passive: true });
-
-  function initParallax() {
-    var hv = document.querySelector('.hero-visual');
-    var stage = hv && hv.querySelector('.hv-stage');
-    if (!stage || REDUCED) return;
-    var raf = 0, tx = 0, ty = 0;
-    hv.addEventListener('pointermove', function (e) {
-      if (e.pointerType && e.pointerType !== 'mouse') return;
-      var r = hv.getBoundingClientRect();
-      tx = ((e.clientX - r.left) / r.width - 0.5) * 2;
-      ty = ((e.clientY - r.top) / r.height - 0.5) * 2;
-      if (!raf) raf = requestAnimationFrame(function () {
-        raf = 0;
-        stage.style.setProperty('--ry', (tx * 4).toFixed(2) + 'deg');
-        stage.style.setProperty('--rx', (-ty * 4).toFixed(2) + 'deg');
-      });
-    });
-    hv.addEventListener('pointerleave', function () {
-      stage.style.setProperty('--ry', '0deg');
-      stage.style.setProperty('--rx', '0deg');
-    });
   }
 
   // ---------------------------------------------------------------- copy
@@ -264,7 +482,7 @@
     });
   }
   document.addEventListener('click', function (e) {
-    var b = e.target.closest('.copy[data-copy]');
+    var b = e.target.closest && e.target.closest('.copy[data-copy]');
     if (!b) return;
     copyText(b.getAttribute('data-copy')).then(function () {
       b.classList.add('done');
@@ -339,26 +557,30 @@
 
   var BT = {
     zh: {
-      wgKicker: '主世界并发生成 + 异步光照', wgRaw: '原始生成吞吐', wgLit: '含异步光照吞吐',
-      wgDesc: '32 × 32 = 1,024 个 FULL 区块：并行在线生成、生成期光照输入、主线程提交给唯一的 LightService，最后安装进 World。',
-      wgStats: [['5,371.5 ms', '生成总耗时'], ['5.25 ms', '单区块均摊'], ['5,713.5 ms', '含光照总耗时'], ['1,024 / 1,024', '光照校验通过'], ['24.9 ms', '世界安装'], ['~840 MiB', '峰值 RSS']],
-      repro: '复现命令', budgetTitle: '单刻耗时 vs 50 ms 预算',
+      wgKicker: '主世界并发生成 + 异步光照', wgRaw: '纯生成吞吐', wgLit: '含异步双光层',
+      wgDesc: '32 × 32 = 1,024 个 FULL 区块：多 worker 并行在线生成，生成期投递光照输入，主线程提交给该维度唯一的 LightService，最后安装进 World。相对 worldgen-opt 之前的基线提速 4.13×。',
+      wgStats: [['1.30 s', '纯生成总耗时'], ['1.27 ms', '单区块均摊'], ['2.51 s', '含光照总耗时'], ['26.4 ms', '安装进 World'], ['1,024 / 1,024', '光照校验通过'], ['0 / 6,144', '安装偏差']],
+      repro: '复现命令', budgetTitle: '耗时 vs 50 ms 刻预算',
       budgetSub: '20 TPS 下每刻预算为 50 ms。横轴为对数刻度，竖线标记 p95。',
       median: '中位 / 均值', p95: 'p95', ofBudget: '预算占比', matrix: '完整基准矩阵',
       thBench: '基准', thWork: '负载', thRes: '结果', thEnv: '环境',
-      grid: '1,024 区块', noteTitle: '如何理解这些数字',
-      note: '以上均为单一子系统的隔离基准，用于衡量各模块自身的开销；它们不代表完整多人服务器负载下的整体性能，也不构成与原版服务端等价的结论。标注 WSL2 与 Windows MSVC 的数据分别在对应环境下测得。'
+      grid: '32 × 32 区块', noteTitle: '如何理解这些数字',
+      note: '以上均为单一子系统的隔离基准，用于衡量各模块自身的开销；它们不代表完整多人服务器负载下的整体性能，也不构成与原版服务端等价的结论。标注 WSL2 与 Windows MSVC 的数据分别在对应环境下测得。',
+      peerTitle: '关于与 JVM 服务端的对比',
+      peerNote: '本页没有与原版、Paper 或 Fabric + Lithium 的同机对比数字——这样的端到端测试尚未进行。架构层面的对照见主页“对照”一节。'
     },
     en: {
-      wgKicker: 'Concurrent overworld generation + async light', wgRaw: 'raw generation throughput', wgLit: 'throughput with async light',
-      wgDesc: '32 × 32 = 1,024 FULL chunks: parallel online generation, light inputs posted by workers, committed on the main thread to the single LightService, then installed into the World.',
-      wgStats: [['5,371.5 ms', 'generation total'], ['5.25 ms', 'per chunk'], ['5,713.5 ms', 'total with light'], ['1,024 / 1,024', 'light verified'], ['24.9 ms', 'world install'], ['~840 MiB', 'peak RSS']],
-      repro: 'Reproduce', budgetTitle: 'Tick cost vs the 50 ms budget',
+      wgKicker: 'Concurrent overworld generation + async light', wgRaw: 'raw generation', wgLit: 'with async sky + block light',
+      wgDesc: '32 × 32 = 1,024 FULL chunks: parallel online generation across workers, light inputs posted during generation and committed on the main thread to the dimension\'s single LightService, then installed into the World. 4.13× faster than the pre-worldgen-opt baseline.',
+      wgStats: [['1.30 s', 'raw generation total'], ['1.27 ms', 'per chunk'], ['2.51 s', 'total with light'], ['26.4 ms', 'world install'], ['1,024 / 1,024', 'light verified'], ['0 / 6,144', 'install mismatches']],
+      repro: 'Reproduce', budgetTitle: 'Cost vs the 50 ms tick budget',
       budgetSub: 'At 20 TPS each tick has a 50 ms budget. Log-scale axis; the tick mark shows p95.',
       median: 'median / mean', p95: 'p95', ofBudget: 'of budget', matrix: 'Full benchmark matrix',
       thBench: 'Benchmark', thWork: 'Workload', thRes: 'Result', thEnv: 'Environment',
-      grid: '1,024 chunks', noteTitle: 'Reading these numbers',
-      note: 'These are isolated subsystem benchmarks that measure each module on its own. They do not represent whole-server performance under a full multiplayer load, and they are not a claim of parity with the vanilla server. Results tagged WSL2 and Windows MSVC were measured in those respective environments.'
+      grid: '32 × 32 chunks', noteTitle: 'Reading these numbers',
+      note: 'These are isolated subsystem benchmarks that measure each module on its own. They do not represent whole-server performance under a full multiplayer load, and they are not a claim of parity with the vanilla server. Results tagged WSL2 and Windows MSVC were measured in those respective environments.',
+      peerTitle: 'On comparisons with JVM servers',
+      peerNote: 'This page shows no same-hardware figures against vanilla, Paper or Fabric + Lithium — that end-to-end run has not been done yet. See the Compare section on the home page for the architectural comparison.'
     }
   };
 
@@ -375,63 +597,59 @@
   function renderBench() {
     var host = document.getElementById('bench');
     if (!host) return;
-    var L = BT[lang];
+    var B = BT[lang];
     var h = '';
 
-    // Highlight: worldgen + async light
     h += '<article class="wg card">' +
       '<div class="wg-main">' +
-        '<div class="wg-kicker"><span class="wg-pulse"></span>' + esc(L.wgKicker) + '</div>' +
+        '<div class="wg-kicker"><span class="wg-pulse"></span>' + esc(B.wgKicker) + '</div>' +
         '<code class="bin">' + BENCH.worldgen.bin + '</code>' +
         '<div class="wg-nums">' +
-          '<div class="wg-num"><div><b>787.6</b><span>chunks/s</span></div><em>' + esc(L.wgRaw) + '</em></div>' +
-          '<div class="wg-num lit"><div><b>407.3</b><span>lit chunks/s</span></div><em>' + esc(L.wgLit) + '</em></div>' +
+          '<div class="wg-num"><div><b>787.6</b><span>chunks/s</span></div><em>' + esc(B.wgRaw) + '</em></div>' +
+          '<div class="wg-num lit"><div><b>407.3</b><span>lit chunks/s</span></div><em>' + esc(B.wgLit) + '</em></div>' +
         '</div>' +
-        '<p class="wg-desc">' + esc(L.wgDesc) + '</p>' +
+        '<p class="wg-desc">' + esc(B.wgDesc) + '</p>' +
       '</div>' +
       '<div class="wg-side">' +
-        '<div class="wg-grid-wrap"><canvas class="wg-grid" width="256" height="256" aria-hidden="true"></canvas><span>' + esc(L.grid) + '</span></div>' +
-        '<dl class="wg-stats">' + L.wgStats.map(function (s) { return '<div><dt>' + esc(s[1]) + '</dt><dd>' + esc(s[0]) + '</dd></div>'; }).join('') + '</dl>' +
+        '<div class="wg-grid-wrap"><canvas class="wg-grid" width="256" height="256" aria-hidden="true"></canvas><span>' + esc(B.grid) + '</span></div>' +
+        '<dl class="wg-stats">' + B.wgStats.map(function (s) { return '<div><dt>' + esc(s[1]) + '</dt><dd>' + esc(s[0]) + '</dd></div>'; }).join('') + '</dl>' +
       '</div>' +
       '<div class="wg-repro code">' +
-        '<div class="code-bar"><span class="code-lang">' + esc(L.repro) + '</span><button type="button" class="copy" data-copy="' + esc(BENCH.worldgen.repro) + '">' + COPY_ICON + '<span>' + esc(t('copy')) + '</span></button></div>' +
+        '<div class="code-bar"><span class="code-lang">' + esc(B.repro) + '</span><button type="button" class="copy" data-copy="' + esc(BENCH.worldgen.repro) + '">' + COPY_ICON + '<span>' + esc(t('copy')) + '</span></button></div>' +
         '<pre><code><span class="c-cmd">./build/worldgen_throughput_benchmark</span> <span class="c-path">assets/worldgen26_1</span> <span class="c-flag">--size</span> 32 <span class="c-flag">--repeat</span> 1 <span class="c-flag">--light</span> <span class="c-flag">--install</span></code></pre>' +
       '</div>' +
     '</article>';
 
-    // Budget chart
     var ticks = [0.01, 0.1, 1, 10, 50];
     h += '<article class="budget card">' +
-      '<header class="card-head"><div><h2>' + esc(L.budgetTitle) + '</h2><p>' + esc(L.budgetSub) + '</p></div>' +
-        '<div class="budget-legend"><span><i class="lg-bar"></i>' + esc(L.median) + '</span><span><i class="lg-tick"></i>' + esc(L.p95) + '</span><span><i class="lg-budget"></i>50 ms</span></div></header>' +
+      '<header class="card-head"><div><h2>' + esc(B.budgetTitle) + '</h2><p>' + esc(B.budgetSub) + '</p></div>' +
+        '<div class="budget-legend"><span><i class="lg-bar"></i>' + esc(B.median) + '</span><span><i class="lg-tick"></i>' + esc(B.p95) + '</span><span><i class="lg-budget"></i>50 ms</span></div></header>' +
       '<div class="budget-rows">';
     BENCH.rows.forEach(function (r, i) {
-      var w = logPos(r.value);
       h += '<div class="brow" style="--i:' + i + '">' +
         '<div class="brow-label"><b>' + esc(r[lang]) + '</b><code>' + esc(r.bin) + '</code></div>' +
         '<div class="brow-track">' +
           [0.1, 1, 10].map(function (g) { return '<i class="brow-grid" style="left:' + logPos(g).toFixed(2) + '%"></i>'; }).join('') +
-          '<div class="brow-fill" style="--w:' + w.toFixed(2) + '%"></div>' +
+          '<div class="brow-fill" style="--w:' + logPos(r.value).toFixed(2) + '%"></div>' +
           (r.p95 ? '<div class="brow-p95" style="left:' + logPos(r.p95).toFixed(2) + '%" title="p95 ' + r.p95 + ' ms"></div>' : '') +
         '</div>' +
-        '<div class="brow-val"><b>' + esc(r.display || (r.value + ' ms')) + '</b><span>' + esc(lang === 'en' ? r.metricEn : r.metricZh) + ' · ' + fmtPct(r.value) + ' ' + esc(L.ofBudget) + '</span></div>' +
+        '<div class="brow-val"><b>' + esc(r.display || (r.value + ' ms')) + '</b><span>' + esc(lang === 'en' ? r.metricEn : r.metricZh) + ' · ' + fmtPct(r.value) + ' ' + esc(B.ofBudget) + '</span></div>' +
       '</div>';
     });
     h += '</div><div class="budget-axis"><div class="axis-spacer"></div><div class="axis-track">' +
       ticks.map(function (v) {
-        return '<span style="left:' + logPos(v).toFixed(2) + '%"' + (v === BUDGET ? ' class="budget-mark"' : '') + '>' + (v >= 1 ? v : v.toString()) + ' ms</span>';
+        return '<span style="left:' + logPos(v).toFixed(2) + '%"' + (v === BUDGET ? ' class="budget-mark"' : '') + '>' + v + ' ms</span>';
       }).join('') +
       '</div><div class="axis-spacer2"></div></div></article>';
 
-    // Matrix
     var rows = [{
       zh: '主世界并发生成 + 异步光照', en: 'Overworld generation + async light', bin: BENCH.worldgen.bin, env: 'Release + jemalloc',
       workZh: '32 × 32 = 1,024 个 FULL 区块', workEn: '32 × 32 = 1,024 FULL chunks',
-      resZh: ['<b>787.6 chunks/s</b>', '407.3 lit chunks/s', '1.27 ms/chunk', '峰值 RSS ~595 MiB'],
-      resEn: ['<b>787.6 chunks/s</b>', '407.3 lit chunks/s', '1.27 ms/chunk', '~595 MiB peak RSS']
+      resZh: ['<b>787.6 chunks/s</b>', '407.3 lit chunks/s', '1.27 ms/chunk', '光照校验 1,024 / 1,024'],
+      resEn: ['<b>787.6 chunks/s</b>', '407.3 lit chunks/s', '1.27 ms/chunk', 'light verified 1,024 / 1,024']
     }].concat(BENCH.rows);
-    h += '<article class="matrix card"><header class="card-head"><div><h2>' + esc(L.matrix) + '</h2></div></header>' +
-      '<div class="table-wrap"><table><thead><tr><th>' + esc(L.thBench) + '</th><th>' + esc(L.thWork) + '</th><th>' + esc(L.thRes) + '</th><th>' + esc(L.thEnv) + '</th></tr></thead><tbody>';
+    h += '<article class="matrix card"><header class="card-head"><div><h2>' + esc(B.matrix) + '</h2></div></header>' +
+      '<div class="table-wrap"><table><thead><tr><th>' + esc(B.thBench) + '</th><th>' + esc(B.thWork) + '</th><th>' + esc(B.thRes) + '</th><th>' + esc(B.thEnv) + '</th></tr></thead><tbody>';
     rows.forEach(function (r) {
       var res = lang === 'en' ? r.resEn : r.resZh;
       h += '<tr><td><b>' + esc(r[lang]) + '</b><code>' + esc(r.bin) + '</code></td>' +
@@ -441,22 +659,22 @@
     });
     h += '</tbody></table></div></article>';
 
-    h += '<aside class="note"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 9v4.5M10 6.2v.1"/></svg>' +
-      '<div><b>' + esc(L.noteTitle) + '</b><p>' + esc(L.note) + '</p></div></aside>';
+    var icon = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 9v4.5M10 6.2v.1"/></svg>';
+    h += '<aside class="note">' + icon + '<div><b>' + esc(B.noteTitle) + '</b><p>' + esc(B.note) + '</p></div></aside>';
+    h += '<aside class="note is-warn">' + icon + '<div><b>' + esc(B.peerTitle) + '</b><p>' + esc(B.peerNote) + '</p></div></aside>';
 
     host.innerHTML = h;
     drawChunkGrid(host.querySelector('.wg-grid'));
   }
 
   // Decorative 32×32 chunk mosaic for the 1,024-chunk run (deterministic).
-  // Cells "generate" outward from the centre, then settle into their lit colour.
   var gridAnim = 0;
   function drawChunkGrid(cv) {
     if (!cv || !cv.getContext) return;
     var ctx = cv.getContext('2d');
     var N = 32, S = cv.width / N;
     var seed = 1337;
-    var rnd = function () { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+    var rnd = function () { seed = (seed * 1103515345 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
     var cells = [];
     for (var y = 0; y < N; y++) {
       for (var x = 0; x < N; x++) {
@@ -464,17 +682,16 @@
         var dist = Math.sqrt(dx * dx + dy * dy) / 22;
         var r = rnd();
         var lum = 0.18 + (1 - dist) * 0.42 + r * 0.14;
-        var kind = r > 0.8 ? 'cyan' : 'tuff';
-        var fill = kind === 'cyan'
+        var fill = r > 0.82
           ? 'rgba(8,145,178,' + (0.45 + lum * 0.45).toFixed(3) + ')'
-          : 'rgba(' + Math.round(148 - lum * 60) + ',' + Math.round(163 - lum * 55) + ',' + Math.round(184 - lum * 50) + ',' + (0.22 + lum * 0.5).toFixed(3) + ')';
+          : 'rgba(' + Math.round(148 - lum * 60) + ',' + Math.round(163 - lum * 55) + ',' + Math.round(184 - lum * 50) + ',' + (0.18 + lum * 0.45).toFixed(3) + ')';
         cells.push({ x: x, y: y, fill: fill, order: dist * 22 + r * 3.2 });
       }
     }
     cells.sort(function (a, b) { return a.order - b.order; });
     var paint = function (c, flash) {
       ctx.clearRect(c.x * S, c.y * S, S, S);
-      ctx.fillStyle = flash ? 'rgba(34,211,238,0.95)' : c.fill;
+      ctx.fillStyle = flash ? 'rgba(6,182,212,0.95)' : c.fill;
       ctx.fillRect(c.x * S + 0.75, c.y * S + 0.75, S - 1.5, S - 1.5);
     };
     ctx.clearRect(0, 0, cv.width, cv.height);
@@ -506,16 +723,16 @@
     });
   });
 
-  window.addEventListener('hashchange', function () { show(routeFromHash()); });
-  window.addEventListener('resize', moveIndicator);
   var navProg = document.querySelector('.nav-progress');
-  var onScroll = function () {
+  function onScroll() {
     document.body.classList.toggle('scrolled', window.scrollY > 4);
     if (navProg) {
       var max = document.documentElement.scrollHeight - window.innerHeight;
       navProg.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, window.scrollY / max) : 0).toFixed(4) + ')';
     }
-  };
+  }
+  window.addEventListener('hashchange', function () { show(routeFromHash()); });
+  window.addEventListener('resize', moveIndicator);
   window.addEventListener('scroll', onScroll, { passive: true });
 
   renderMetrics();
@@ -523,8 +740,5 @@
   applyI18n();
   show(currentRoute, true);
   initReveal();
-  initParallax();
-  onScroll();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(moveIndicator);
-  void GH;
 })();
