@@ -648,6 +648,7 @@ a.metric:hover { background: var(--bg-soft); }
 .c-cmd { color: var(--accent-ink); font-weight: 600; }
 .c-flag { color: var(--violet); }
 .c-path { color: #0f766e; }
+.c-dim { color: var(--text-3); }
 
 /* ==========================================================================
    PROGRESS VIEW — clean white canvas, light links, cyan focus

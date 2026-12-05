@@ -277,22 +277,20 @@
             </div>
           </li>
           <li class="qs-step" data-reveal>
-            <div class="qs-meta"><span class="qs-n">02</span><h3 data-i18n="qs.s2">构建并运行 CTest</h3><p data-i18n="qs.s2d">CMake + Ninja 的 Release 构建，默认链接 jemalloc；完整回归共 153 项。</p></div>
+            <div class="qs-meta"><span class="qs-n">02</span><h3 data-i18n="qs.s2">构建服务端</h3><p data-i18n="qs.s2d">CMake + Ninja 的 Release 构建，默认链接 jemalloc 并仅构建 tuff_server（不编译测试）。</p></div>
             <div class="code">
-              <div class="code-bar"><span class="code-lang">bash</span><button type="button" class="copy" data-copy="cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DTUFF_BUILD_VANILLA_SERVER=ON -DTUFF_BUILD_BENCHMARKS=ON&#10;cmake --build build --parallel&#10;ctest --test-dir build --output-on-failure -j8"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="copy">复制</span></button></div>
-<pre><code><span class="c-cmd">cmake</span> -S . -B build -G Ninja <span class="c-flag">-DCMAKE_BUILD_TYPE</span>=Release \
-  <span class="c-flag">-DTUFF_BUILD_VANILLA_SERVER</span>=ON <span class="c-flag">-DTUFF_BUILD_BENCHMARKS</span>=ON
-<span class="c-cmd">cmake</span> --build build --parallel
-<span class="c-cmd">ctest</span> --test-dir build --output-on-failure -j8</code></pre>
+              <div class="code-bar"><span class="code-lang">bash</span><button type="button" class="copy" data-copy="cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release&#10;cmake --build build --parallel"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="copy">复制</span></button></div>
+<pre><code><span class="c-cmd">cmake</span> -S . -B build -G Ninja <span class="c-flag">-DCMAKE_BUILD_TYPE</span>=Release
+<span class="c-cmd">cmake</span> --build build --parallel</code></pre>
             </div>
           </li>
           <li class="qs-step" data-reveal>
-            <div class="qs-meta"><span class="qs-n">03</span><h3 data-i18n="qs.s3">启动 tuff_server</h3><p data-i18n="qs.s3d">加载票驱动的 Anvil 存档与在线世界生成，用 26.1 客户端直接连接。</p></div>
+            <div class="qs-meta"><span class="qs-n">03</span><h3 data-i18n="qs.s3">启动 tuff_server</h3><p data-i18n="qs.s3d">初始化配置并同意 EULA 后零参数启动，也可直接打开原版 26.1 世界目录，用 26.1 客户端直连。</p></div>
             <div class="code">
-              <div class="code-bar"><span class="code-lang">bash</span><button type="button" class="copy" data-copy="./build/tuff_server --bind 127.0.0.1 --port 25565 --ticketed-world ./world --worldgen ./assets/worldgen26_1"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="copy">复制</span></button></div>
-<pre><code><span class="c-cmd">./build/tuff_server</span> <span class="c-flag">--bind</span> 127.0.0.1 <span class="c-flag">--port</span> 25565 \
-  <span class="c-flag">--ticketed-world</span> <span class="c-path">./world</span> \
-  <span class="c-flag">--worldgen</span> <span class="c-path">./assets/worldgen26_1</span></code></pre>
+              <div class="code-bar"><span class="code-lang">bash</span><button type="button" class="copy" data-copy="./build/tuff_server --init-settings&#10;# 编辑 eula.txt 将 eula=false 改为 eula=true 后启动：&#10;./build/tuff_server"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="copy">复制</span></button></div>
+<pre><code><span class="c-cmd">./build/tuff_server</span> <span class="c-flag">--init-settings</span>
+<span class="c-dim"># 编辑 eula.txt 将 eula=false 改为 eula=true 后启动：</span>
+<span class="c-cmd">./build/tuff_server</span></code></pre>
             </div>
           </li>
         </ol>
