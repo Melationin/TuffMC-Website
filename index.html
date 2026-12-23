@@ -1,345 +1,98 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>TuffMC — Minecraft Java Edition 26.1 · C++20 服务端</title>
-  <meta name="description" content="TuffMC：以 C++20 从零实现的 Minecraft Java Edition 26.1（协议 775）服务端，逐项复刻原版更新顺序，没有 GC、没有 JIT 预热。" />
-  <meta name="theme-color" content="#ffffff" />
-  <meta name="color-scheme" content="light" />
-  <meta property="og:title" content="TuffMC" />
-  <meta property="og:description" content="Vanilla rules, native speed. A Minecraft Java Edition 26.1 (Protocol 775) server written from scratch in C++20." />
-  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="stylesheet" href="styles.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>TUFF · 高性能 Minecraft 逻辑模拟器</title>
+  <meta name="description" content="TUFF 是为 Minecraft Java 版 26.1 打造的高性能 C++20 逻辑模拟器，支持离线逐刻模拟，也可作为原版向服务端运行。">
+  <meta name="theme-color" content="#fafbf8">
+  <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css?v=2">
+  <script defer src="data/ticklab.js?v=2"></script>
+  <script defer src="app.js?v=2"></script>
 </head>
-<body data-route="home">
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <symbol id="i-gh" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></symbol>
-    <symbol id="i-copy" viewBox="0 0 16 16"><rect x="5" y="5" width="8.5" height="8.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 5V3.8A1.3 1.3 0 009.2 2.5H3.8A1.3 1.3 0 002.5 3.8v5.4a1.3 1.3 0 001.3 1.3H5" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
-    <symbol id="i-check" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-arrow" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  </svg>
-
-  <header class="nav">
-    <div class="nav-inner">
-      <a class="brand" href="#home" aria-label="TuffMC">
-        <img src="favicon.svg" alt="" width="24" height="24" />
-        <span class="brand-name">TuffMC</span>
-        <span class="brand-tag">26.1</span>
-      </a>
-      <nav class="tabs" aria-label="Primary">
-        <a href="#home" data-route-link="home" data-i18n="nav.home">主页</a>
-        <a href="#progress" data-route-link="progress" data-i18n="nav.progress">完成进度</a>
-        <a href="#benchmarks" data-route-link="benchmarks" data-i18n="nav.benchmarks">性能测试</a>
-        <span class="tabs-indicator" aria-hidden="true"></span>
-      </nav>
-      <div class="nav-right">
-        <div class="lang" role="group" aria-label="Language">
-          <button type="button" data-lang="zh">中文</button>
-          <button type="button" data-lang="en">EN</button>
-        </div>
-        <a class="gh" href="https://github.com/Melationin/TuffMC" target="_blank" rel="noopener" aria-label="GitHub">
-          <svg aria-hidden="true"><use href="#i-gh"/></svg><span>GitHub</span>
-        </a>
-      </div>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-gh" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></symbol>
+  <symbol id="out" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></symbol>
+  <symbol id="lang" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M3 12h18"/></symbol>
+  <symbol id="hamburger" viewBox="0 0 24 24"><path d="M3 7h18M3 17h18"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M15 5q0-2-2-2H5Q3 3 3 5v8q0 2 2 2"/></symbol>
+  <symbol id="pulse" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></symbol>
+  <symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></symbol>
+  <symbol id="terminal" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m6 9 3 3-3 3m6 0h5"/></symbol>
+</svg>
+<header>
+  <div class="wrap top">
+    <a class="brand" href="#home"><img src="favicon.svg?v=2" alt="" width="34" height="34">TUFF</a>
+    <nav id="navigation" aria-label="Navigation">
+      <a href="#home" data-en="Overview">概览</a>
+      <a href="#start" data-en="Quick start">快速开始</a>
+      <a href="#benchmarks" data-en="Benchmarks">性能基准</a>
+      <a href="https://github.com/Melationin/TuffMC/blob/main/docs/guide.md" target="_blank" rel="noopener"><span data-en="Docs">文档</span><svg aria-hidden="true"><use href="#out"/></svg></a>
+    </nav>
+    <div class="tools">
+      <button id="language" type="button" aria-label="Switch to English"><svg aria-hidden="true"><use href="#lang"/></svg><span>EN</span></button>
+      <a class="github" href="https://github.com/Melationin/TuffMC" target="_blank" rel="noopener" aria-label="GitHub"><svg aria-hidden="true"><use href="#i-gh"/></svg><span>GitHub</span></a>
+      <button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><svg aria-hidden="true"><use href="#hamburger"/></svg></button>
     </div>
-    <span class="nav-progress" aria-hidden="true"></span>
-  </header>
-
-  <main>
-    <!-- ================================================================ HOME -->
-    <section class="view view-home" data-view="home" aria-labelledby="hero-title">
-
-      <div class="hero wrap">
-        <div class="hero-copy">
-          <p class="eyebrow"><span class="pulse" aria-hidden="true"></span>Java Edition 26.1<i>/</i>Protocol 775<i>/</i>DataVersion 4786</p>
-          <h1 class="hero-title" id="hero-title"><span data-i18n="home.h1a">原版的规则，</span><span class="t-accent" data-i18n="home.h1b">原生的速度。</span></h1>
-          <p class="hero-lede" data-i18n="home.lede">TuffMC 以 C++20 从零重写 Minecraft Java Edition 26.1 服务端：逐项复刻原版更新顺序与怪癖，同时摆脱 JVM 的垃圾回收停顿、对象头开销与 JIT 预热。</p>
-          <div class="hero-cta">
-            <a class="btn btn-primary" href="#compare" data-scroll="compare"><span data-i18n="home.ctaCompare">对照 Fabric + Lithium</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-            <a class="btn" href="#progress" data-i18n="home.ctaTree">完成进度树</a>
-            <a class="btn" href="#benchmarks" data-i18n="home.ctaBench">性能基准</a>
-          </div>
-        </div>
-
-        <aside class="spec" aria-label="Spec sheet">
-          <div class="spec-head"><span>TUFFMC / SPEC</span><span>commit 5a5ee1e</span></div>
-          <dl class="spec-list">
-            <div><dt data-i18n="spec.target">目标版本</dt><dd>Java Edition 26.1</dd></div>
-            <div><dt data-i18n="spec.lang">实现语言</dt><dd>C++20 · jemalloc</dd></div>
-            <div><dt data-i18n="spec.blocks">原版方块</dt><dd><b>1,168</b> / 1,168</dd></div>
-            <div><dt data-i18n="spec.be">骨架方块实体</dt><dd><b>0</b> / 49</dd></div>
-            <div><dt data-i18n="spec.mobs">已建模生物</dt><dd><b>89</b></dd></div>
-            <div><dt data-i18n="spec.ge">游戏事件</dt><dd><b>60</b> + VibrationSystem</dd></div>
-            <div><dt data-i18n="spec.ctest">CTest 回归</dt><dd><b>153</b> / 153</dd></div>
-          </dl>
-          <div class="spec-foot"><span data-i18n="spec.stage">Alpha · 源码对照 + C++ 回归</span><span>LGPL-3.0</span></div>
-        </aside>
-      </div>
-
-      <div class="metrics wrap" role="list" data-reveal>
-        <a class="metric" role="listitem" href="#progress">
-          <div class="metric-top"><span class="metric-k">FEATURES</span><span class="metric-pct" id="m-pct"></span></div>
-          <div class="metric-value"><b id="m-done">—</b><span id="m-total">/ —</span></div>
-          <div class="metric-label" data-i18n="home.mFeatures">功能节点已完成</div>
-          <div class="metric-bar" id="m-bar" aria-hidden="true"></div>
-        </a>
-        <div class="metric" role="listitem">
-          <div class="metric-top"><span class="metric-k">BLOCKS</span><span class="metric-pct is-ok">100%</span></div>
-          <div class="metric-value"><b data-count="1168">1,168</b><span>/ 1,168</span></div>
-          <div class="metric-label" data-i18n="home.mBlocks">原版 26.1 方块</div>
-          <div class="metric-bar" aria-hidden="true"><i class="st-done" style="flex:1"></i></div>
-        </div>
-        <div class="metric" role="listitem">
-          <div class="metric-top"><span class="metric-k">CTEST</span><span class="metric-pct is-ok">100%</span></div>
-          <div class="metric-value"><b data-count="153">153</b><span>/ 153</span></div>
-          <div class="metric-label" data-i18n="home.mTests">回归套件通过</div>
-          <div class="metric-bar" aria-hidden="true"><i class="st-done" style="flex:1"></i></div>
-        </div>
-        <a class="metric" role="listitem" href="#benchmarks">
-          <div class="metric-top"><span class="metric-k">WORLDGEN</span><span class="metric-pct">1,024</span></div>
-          <div class="metric-value"><b data-count="787.6">787.6</b><span>chunks/s</span></div>
-          <div class="metric-label" data-i18n="home.mWorldgen">并行生成 FULL 区块</div>
-          <div class="metric-bar metric-bar-accent" aria-hidden="true"><i style="flex:1"></i></div>
-        </a>
-      </div>
-
-      <!-- 01 · Compare -->
-      <section class="sec wrap" id="compare" aria-labelledby="cmp-title">
-        <header class="sec-head" data-reveal>
-          <div class="sec-index"><span>01</span><span data-i18n="cmp.kicker">对照</span></div>
-          <div>
-            <h2 id="cmp-title" data-i18n="cmp.title">为什么对标 Fabric + Lithium</h2>
-            <p data-i18n="cmp.sub">Paper / Spigot 的部分提速来自放宽原版的红石与更新顺序怪癖；Fabric + Lithium 则坚持与原版行为一致，是 JVM 上忠实优化的标杆——也是 TuffMC 真正的同类。区别只有一个：它运行在 JVM 上，TuffMC 是原生 C++20。</p>
-          </div>
-        </header>
-
-        <div class="quad" data-reveal>
-          <div class="quad-corner"></div>
-          <div class="quad-col" data-i18n="cmp.qRelaxed">放宽部分原版行为</div>
-          <div class="quad-col" data-i18n="cmp.qFaithful">保持原版行为</div>
-          <div class="quad-row">Native · C++20</div>
-          <div class="quad-cell is-empty">—</div>
-          <div class="quad-cell is-tuff"><b>TuffMC</b><span data-i18n="cmp.qTuff">原版语义 · 原生执行</span></div>
-          <div class="quad-row">JVM · Java</div>
-          <div class="quad-cell"><b>Paper / Spigot</b><span data-i18n="cmp.qPaper">以行为调整换取速度（可配置）</span></div>
-          <div class="quad-cell"><b>Vanilla · Fabric + Lithium</b><span data-i18n="cmp.qLithium">行为基准 · 忠实的 JVM 优化</span></div>
-        </div>
-
-        <div class="explorer" data-reveal>
-          <div class="ex-tabs" role="tablist" aria-label="Dimensions" id="cmp-tabs"></div>
-          <div class="ex-panel" role="tabpanel" id="cmp-panel" aria-live="polite"></div>
-        </div>
-
-        <div class="cmp-foot" data-reveal>
-          <div class="peers card-flat">
-            <div class="flat-head"><span class="mono-k">MATRIX</span><h3 data-i18n="cmp.peersTitle">四种服务端，一张表</h3></div>
-            <div class="table-wrap" id="peers"></div>
-          </div>
-          <div class="leads card-flat">
-            <div class="flat-head"><span class="mono-k">HONEST</span><h3 data-i18n="cmp.leadsTitle">Fabric + Lithium 目前领先的地方</h3></div>
-            <ul class="leads-list" id="leads"></ul>
-          </div>
-        </div>
-      </section>
-
-      <!-- 02 · Architecture -->
-      <section class="sec wrap" aria-labelledby="arch-title">
-        <header class="sec-head" data-reveal>
-          <div class="sec-index"><span>02</span><span data-i18n="arch.kicker">架构</span></div>
-          <div>
-            <h2 id="arch-title" data-i18n="arch.title">从协议到磁盘</h2>
-            <p data-i18n="arch.sub">模拟核心与网络层严格分离：tuff_core 不包含任何 tuff/network 头文件；tuff_server 与调试客户端均为独立可选构建。网络断连或积压不会中断核心更新链。</p>
-          </div>
-        </header>
-
-        <ol class="flow" data-reveal>
-          <li><span class="flow-n">01</span><code>26.1 client</code><span data-i18n="arch.n1">原版客户端</span></li>
-          <li><span class="flow-n">02</span><code>tuff_server</code><span data-i18n="arch.n2">协议 775 网络层</span></li>
-          <li class="is-core"><span class="flow-n">03</span><code>tuff_core</code><span data-i18n="arch.n3">刻循环 · 加载票</span></li>
-          <li><span class="flow-n">04</span><code>WorldGenScheduler</code><span data-i18n="arch.n4">并行在线生成</span></li>
-          <li><span class="flow-n">05</span><code>LightService</code><span data-i18n="arch.n5">方块光 / 天空光</span></li>
-          <li><span class="flow-n">06</span><code>Anvil .mca</code><span data-i18n="arch.n6">I/O 线程写回</span></li>
-        </ol>
-
-        <div class="grid3" data-reveal>
-          <article class="cell">
-            <span class="mono-k">DATA MODEL</span>
-            <h3 data-i18n="arch.c1t">零虚表数据模型</h3>
-            <p data-i18n="arch.c1d">Block / BlockEntity / Item 不依赖虚表；编译期 NbtCodec&lt;T&gt; 统一编解码，热路径没有运行时反射。</p>
-            <code>tuff::codec::NbtCodec&lt;T&gt;</code>
-          </article>
-          <article class="cell">
-            <span class="mono-k">STORAGE</span>
-            <h3 data-i18n="arch.c2t">压位区块与稠密标签</h3>
-            <p data-i18n="arch.c2d">ChunkSection 以最小位宽压位存储；WorldTagBundle 用稠密位集统一 Block / Item / EntityType / Biome / Structure 标签，O(1) 查询。</p>
-            <code>WorldTagBundle · O(1)</code>
-          </article>
-          <article class="cell">
-            <span class="mono-k">TICKETS</span>
-            <h3 data-i18n="arch.c3t">加载票与区块生命周期</h3>
-            <p data-i18n="arch.c3d">TicketSourceManager 按 26.1 等级传播决定驻留与可刻；WorldChunkManager 异步加载、卸载并写回 Anvil。</p>
-            <div class="levels"><span><b>33</b>Full</span><span><b>32</b>BlockTicking</span><span><b>31</b>EntityTicking</span></div>
-          </article>
-          <article class="cell">
-            <span class="mono-k">WORLDGEN</span>
-            <h3 data-i18n="arch.c4t">并行世界生成</h3>
-            <p data-i18n="arch.c4d">WorldGenScheduler 以多个 worker 运行 26.1 密度函数、噪声路由与地表规则，SIMD 噪声内核，FULL 区块安装进 World。</p>
-            <code>WorldGenScheduler</code>
-          </article>
-          <article class="cell">
-            <span class="mono-k">LIGHT</span>
-            <h3 data-i18n="arch.c5t">每维度唯一的光照服务</h3>
-            <p data-i18n="arch.c5d">LightService 经无锁 SPSC 队列接收输入，直接读取实时 shared_ptr&lt;const BaseChunk&gt;，不保留几何镜像；异步发布协议增量。</p>
-            <code>LightService · SPSC</code>
-          </article>
-          <article class="cell">
-            <span class="mono-k">PROTOCOL</span>
-            <h3 data-i18n="arch.c6t">原生协议 775</h3>
-            <p data-i18n="arch.c6d">协议数据固定来自 26.1 原版导出，不猜数值 ID；普通方块变化在区块广播阶段合并，成功方块事件立即发送。</p>
-            <code>tuff_server</code>
-          </article>
-        </div>
-
-        <div class="channels" data-reveal>
-          <div class="channels-head"><span class="mono-k">UPDATE CHANNELS</span><p data-i18n="arch.chan">八条独立建模的更新通道——不合并为泛化的邻居刷新。</p></div>
-          <ol class="channels-list">
-            <li><span>01</span>shape update</li>
-            <li><span>02</span>neighborChanged</li>
-            <li><span>03</span>onPlace / onRemove</li>
-            <li><span>04</span>scheduled block tick</li>
-            <li><span>05</span>scheduled fluid tick</li>
-            <li><span>06</span>BlockEvent</li>
-            <li><span>07</span>GameEvent</li>
-            <li><span>08</span>BlockEntity tick</li>
-          </ol>
-        </div>
-      </section>
-
-      <!-- 03 · Status -->
-      <section class="sec wrap" aria-labelledby="st-title">
-        <header class="sec-head" data-reveal>
-          <div class="sec-index"><span>03</span><span data-i18n="st.kicker">边界</span></div>
-          <div>
-            <h2 id="st-title" data-i18n="st.title">我们声称什么，不声称什么</h2>
-            <p data-i18n="st.sub">兼容性结论分三层：26.1 源码对照、C++ 回归测试、真实 26.1 服务端差分。第三层尚未全量完成之前，TuffMC 不声称与原版等价。</p>
-          </div>
-        </header>
-
-        <ol class="ladder" data-reveal>
-          <li class="is-done"><span class="mono-k">L1</span><b data-i18n="st.l1">源码对照</b><span data-i18n="st.l1d">以只读 26.1 Java 源码为行为依据，包括原版漏洞</span><em data-i18n="st.done">已覆盖</em></li>
-          <li class="is-done"><span class="mono-k">L2</span><b data-i18n="st.l2">C++ 回归测试</b><span data-i18n="st.l2d">153 / 153 项 CTest，带实际行为断言</span><em data-i18n="st.done">已覆盖</em></li>
-          <li class="is-open"><span class="mono-k">L3</span><b data-i18n="st.l3">真实服务端差分</b><span data-i18n="st.l3d">与 26.1 JVM 服务端全量在线差分与长期多人压测</span><em data-i18n="st.open">进行中</em></li>
-        </ol>
-
-        <div class="split" data-reveal>
-          <div class="split-col">
-            <h3 class="split-h"><i class="dot st-done"></i><span data-i18n="st.haveT">已闭环</span></h3>
-            <ul class="ticks">
-              <li data-i18n="st.h1">1,168 / 1,168 方块 · 29,873 个状态</li>
-              <li data-i18n="st.h2">49 / 49 方块实体，0 骨架</li>
-              <li data-i18n="st.h3">89 种已建模生物 · 寻路与 AI · 自然刷怪</li>
-              <li data-i18n="st.h4">60 项 GameEvent + VibrationSystem · 幽匿系列</li>
-              <li data-i18n="st.h5">加载票、异步 Anvil 持久化与 LightService</li>
-              <li data-i18n="st.h6">原生协议 775 服务端与 Brigadier 命令系统</li>
-            </ul>
-          </div>
-          <div class="split-col">
-            <h3 class="split-h"><i class="dot st-untested"></i><span data-i18n="st.notT">尚未声称</span></h3>
-            <ul class="ticks is-open">
-              <li data-i18n="st.n1">与真实 26.1 JVM 服务端的全量在线差分</li>
-              <li data-i18n="st.n2">长期多人生存压测与生产部署</li>
-              <li data-i18n="st.n3">原生插件 / 模组 API</li>
-              <li data-i18n="st.n4">少量 // TODO：客户端粒子音效细节、部分数据包扩展</li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <!-- 04 · Quick start -->
-      <section class="sec wrap" aria-labelledby="qs-title">
-        <header class="sec-head" data-reveal>
-          <div class="sec-index"><span>04</span><span data-i18n="qs.kicker">上手</span></div>
-          <div>
-            <h2 id="qs-title" data-i18n="qs.title">快速开始</h2>
-            <p data-i18n="qs.sub">TuffMC 不分发任何 Mojang 资产。三步：从你自备的官方 26.1 server.jar 提取资产、构建、运行。</p>
-          </div>
-        </header>
-        <ol class="qs">
-          <li class="qs-step" data-reveal>
-            <div class="qs-meta"><span class="qs-n">01</span><h3 data-i18n="qs.s1">提取原版资产</h3><p data-i18n-html="qs.s1d">用 <code>scripts/extract_assets.py</code> 读取你自己的官方 26.1 <code>server.jar</code>，并校验固定哈希。</p></div>
-            <div class="code">
-              <div class="code-bar"><span class="code-lang">bash</span><button type="button" class="copy" data-copy="git clone https://github.com/Melationin/TuffMC.git&#10;cd TuffMC&#10;python3 scripts/extract_assets.py --server-jar /path/to/minecraft_server_26.1.jar"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="copy">复制</span></button></div>
-<pre><code><span class="c-cmd">git</span> clone https://github.com/Melationin/TuffMC.git
-<span class="c-cmd">cd</span> TuffMC
-<span class="c-cmd">python3</span> scripts/extract_assets.py \
-  <span class="c-flag">--server-jar</span> <span class="c-path">/path/to/minecraft_server_26.1.jar</span></code></pre>
+  </div>
+</header>
+<main>
+  <div id="home">
+    <section class="hero wrap">
+      <div class="intro">
+        <a class="version" href="https://github.com/Melationin/TuffMC/releases/tag/v0.1.0-alpha.2"><i></i>v0.1.0-alpha.2 <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        <h1>TUFF<svg viewBox="0 0 360 100" aria-hidden="true"><path d="M0 1h84v22H55v75H29V23H0ZM90 1h26v57q0 20 18 20t18-20V1h26v57q0 42-44 42T90 58ZM190 1h72v22h-46v18h40v21h-40v36h-26ZM271 1h72v22h-46v18h40v21h-40v36h-26Z"/><path fill="#189862" d="M335 74h24v24h-24Z"/></svg></h1>
+        <h2 data-en="High-performance Minecraft logic simulator">高性能 Minecraft 逻辑模拟器</h2>
+        <p data-en="Simulate redstone, entities and world updates tick by tick in C++20. Run offline or host a vanilla-oriented Minecraft Java 26.1 server.">面向 Minecraft Java 版 26.1，用 C++20 逐刻模拟红石、实体与世界更新。<br>支持离线模拟，也可作为原版向服务端运行。</p>
+        <div class="actions">
+          <div class="download">
+            <button class="btn primary" id="get" aria-expanded="false" aria-controls="packages"><svg aria-hidden="true"><use href="#download"/></svg><span data-en="Download TUFF">下载 TUFF</span><svg aria-hidden="true"><use href="#down"/></svg></button>
+            <div id="packages" hidden>
+              <a href="https://github.com/Melationin/TuffMC/releases/download/v0.1.0-alpha.2/tuff-0.1.0-alpha.2-windows-x86_64.zip">Windows x64 <small>.zip</small></a>
+              <a href="https://github.com/Melationin/TuffMC/releases/download/v0.1.0-alpha.2/tuff-0.1.0-alpha.2-linux-x86_64.tar.gz">Linux x64 <small>.tar.gz</small></a>
+              <a href="https://github.com/Melationin/TuffMC/releases"><span data-en="All releases">所有版本</span><svg aria-hidden="true"><use href="#out"/></svg></a>
             </div>
-          </li>
-          <li class="qs-step" data-reveal>
-            <div class="qs-meta"><span class="qs-n">02</span><h3 data-i18n="qs.s2">构建服务端</h3><p data-i18n="qs.s2d">CMake + Ninja 的 Release 构建，默认链接 jemalloc 并仅构建 tuff_server（不编译测试）。</p></div>
-            <div class="code">
-              <div class="code-bar"><span class="code-lang">bash</span><button type="button" class="copy" data-copy="cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release&#10;cmake --build build --parallel"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="copy">复制</span></button></div>
-<pre><code><span class="c-cmd">cmake</span> -S . -B build -G Ninja <span class="c-flag">-DCMAKE_BUILD_TYPE</span>=Release
-<span class="c-cmd">cmake</span> --build build --parallel</code></pre>
-            </div>
-          </li>
-          <li class="qs-step" data-reveal>
-            <div class="qs-meta"><span class="qs-n">03</span><h3 data-i18n="qs.s3">启动 tuff_server</h3><p data-i18n="qs.s3d">初始化配置并同意 EULA 后零参数启动，也可直接打开原版 26.1 世界目录，用 26.1 客户端直连。</p></div>
-            <div class="code">
-              <div class="code-bar"><span class="code-lang">bash</span><button type="button" class="copy" data-copy="./build/tuff_server --init-settings&#10;# 编辑 eula.txt 将 eula=false 改为 eula=true 后启动：&#10;./build/tuff_server"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="copy">复制</span></button></div>
-<pre><code><span class="c-cmd">./build/tuff_server</span> <span class="c-flag">--init-settings</span>
-<span class="c-dim"># 编辑 eula.txt 将 eula=false 改为 eula=true 后启动：</span>
-<span class="c-cmd">./build/tuff_server</span></code></pre>
-            </div>
-          </li>
-        </ol>
-      </section>
-    </section>
-
-    <!-- ================================================================ PROGRESS -->
-    <section class="view view-progress" data-view="progress" aria-label="Progress">
-      <div id="tree" class="tree-host"></div>
-      <noscript><p class="noscript">This interactive tree requires JavaScript.</p></noscript>
-    </section>
-
-    <!-- ================================================================ BENCHMARKS -->
-    <section class="view view-bench" data-view="benchmarks" aria-labelledby="bench-title">
-      <header class="page-head wrap">
-        <div class="sec-index"><span>BENCH</span><span data-i18n="bench.kicker">性能基准</span></div>
-        <h1 id="bench-title" data-i18n="bench.title">隔离子系统基准</h1>
-        <p data-i18n="bench.sub">六项实测数据，全部来自仓库内的基准程序，可在本地复现。</p>
-        <div class="env-chips">
-          <span class="chip">Intel Core i9-13980HX</span>
-          <span class="chip">Release</span>
-          <span class="chip">jemalloc</span>
+          </div>
+          <a class="btn" href="#start"><svg aria-hidden="true"><use href="#book"/></svg><span data-en="Quick start">快速开始</span></a>
         </div>
-      </header>
-      <div id="bench" class="wrap"></div>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <div class="footer-inner wrap">
-      <div class="footer-brand">
-        <img src="favicon.svg" alt="" width="20" height="20" />
-        <span class="footer-name">TuffMC</span>
-        <span class="footer-note" data-i18n="footer.prealpha">Alpha · 暂不适合替代正式生存服</span>
       </div>
-      <nav class="footer-links" aria-label="Footer">
-        <a href="https://github.com/Melationin/TuffMC" target="_blank" rel="noopener" data-i18n="footer.repo">GitHub 仓库</a>
-        <a href="https://github.com/Melationin/TuffMC/tree/main/docs" target="_blank" rel="noopener" data-i18n="footer.docs">文档</a>
-        <a href="https://github.com/Melationin/TuffMC-Website" target="_blank" rel="noopener" data-i18n="footer.site">网站源码</a>
-        <a href="https://github.com/Melationin/TuffMC/blob/main/LICENSE" target="_blank" rel="noopener">LGPL-3.0</a>
-      </nav>
-      <p class="footer-disclaimer" data-i18n="footer.disclaimer">非官方 Minecraft 服务端项目，与 Mojang AB 及 Microsoft 无关。Minecraft 是 Mojang Synergies AB 的商标。</p>
-    </div>
-  </footer>
-
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-  <script src="data/progress-tree.js"></script>
-  <script src="tree-graph.js"></script>
-  <script src="app.js"></script>
+    </section>
+    <section class="features wrap">
+      <article><svg aria-hidden="true"><use href="#pulse"/></svg><div><h3 data-en="Tick by tick">逐刻模拟</h3><p data-en="Trace block updates, scheduled ticks and piston events in order.">追踪方块更新、计划刻和活塞事件，观察每一刻的变化。</p></div></article>
+      <article><svg aria-hidden="true"><use href="#cube"/></svg><div><h3 data-en="Lightweight worlds">轻量世界</h3><p data-en="Use a small grid for a single circuit or load a complete world.">用小型网格测试单个装置，或在完整世界中运行模拟。</p></div></article>
+      <article><svg aria-hidden="true"><use href="#terminal"/></svg><div><h3 data-en="Native C++20">原生 C++20</h3><p data-en="Run the offline demo without a JVM or embed simulation logic in your project.">离线示例无需 Java，模拟逻辑也能嵌入自己的 C++ 项目。</p></div></article>
+    </section>
+    <section id="start" class="wrap start">
+      <div><div class="eyebrow">QUICK START</div><h2 data-en="Run your first simulation">运行第一次模拟</h2>
+        <p data-en="Download and extract the archive, then run this command from its directory. The nine JSON lines show the initial state and eight ticks.">下载并解压，在目录中打开终端，执行示例命令。输出的 9 行 JSON 分别记录初始状态与随后 8 刻的变化。</p>
+        <a class="more" href="https://github.com/Melationin/TuffMC/blob/main/docs/guide.md"><span data-en="Read the user and design guide">查看使用与设计指南</span><svg aria-hidden="true"><use href="#out"/></svg></a>
+      </div>
+      <div class="code">
+        <div class="platform"><button data-os="win">Windows</button><button data-os="linux">Linux / WSL2</button>
+          <button aria-live="polite" id="copy" aria-label="复制命令"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-en="Copy">复制</span></button>
+        </div>
+        <pre><code id="command">./tuff_cli --demo --ticks 8 --dump</code></pre>
+      </div>
+    </section>
+  </div>
+  <section class="wrap bench" id="benchmarks" hidden>
+    <div class="eyebrow">TICKLAB</div>
+    <h2 data-en="Simulation benchmarks">模拟性能基准</h2>
+    <p data-en="Average milliseconds per tick (MSPT). Shorter bars indicate less time to advance the same number of ticks.">比较相同场景的平均每刻耗时（MSPT），柱越短越好。</p>
+    <div class="bench-tabs" id="categories"></div>
+    <div class="legend"><strong>TUFF <small>26.1 · 1259d70</small></strong><strong>Fabric + Lithium <small>26.3 · 0.26.3</small></strong><span>ms / tick</span></div>
+    <p class="note" id="segments" data-en="W1 is an independent 1,000-tick run. A, B and C split the separate 3,000-tick run into thirds." hidden>W1 是独立的 1,000 刻测试。A、B、C 分别是另一次连续 3,000 刻测试的三个分段。</p>
+    <div id="chart"></div>
+    <p class="note" data-en="Historical single runs on a Core i9-13980HX. The two builds target different game versions. These numbers do not predict the current release or multiplayer performance.">历史数据，测试平台为 Core i9-13980HX。两端游戏版本不同，每场景各计时一轮，结果不能代表当前版本或多人联机表现。</p>
+    <a href="https://github.com/Melationin/TuffMC/blob/main/docs/benchmark.md" class="more"><span data-en="Methodology and data">测试方法与原始数据</span><svg aria-hidden="true"><use href="#out"/></svg></a>
+  </section>
+</main>
+<footer class="wrap"><span>TUFF · Minecraft Java Edition 26.1</span><a href="https://github.com/Melationin/TuffMC/issues"><span data-en="Report an issue">反馈问题</span><svg aria-hidden="true"><use href="#out"/></svg></a></footer>
 </body>
 </html>
