@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#fafbf8">
   <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css?v=2">
-  <script defer src="data/ticklab.js?v=3"></script>
+  <script defer src="data/ticklab.js?v=4"></script>
   <script defer src="app.js?v=3"></script>
 </head>
 <body>
@@ -87,10 +87,10 @@
     <p data-en="Average milliseconds per tick (MSPT). Shorter bars indicate less time to advance the same number of ticks.">比较相同场景的平均每刻耗时（MSPT），柱越短越好。</p>
     <div class="bench-tabs" id="categories"></div>
     <div class="legend"><strong>TUFF <small>26.1 · Alpha 2</small></strong><strong>Fabric + Lithium <small>26.1 · 0.24.7</small></strong><span>ms / tick</span></div>
-    <p class="note" id="segments" data-en="W1 is an independent 1,000-tick run. A, B and C split the separate 3,000-tick run into thirds." hidden>W1 是独立的 1,000 刻测试。A、B、C 分别是另一次连续 3,000 刻测试的三个分段。</p>
-    <p class="note" id="collection-note" data-en="F1 drops 1,536 creepers into 96 shafts in a single wave. The 640-tick average includes the quiet period after collection. Both servers collected 1,525 items. In a separate five-run test, Fabric + Lithium fell from 3.630 to 0.637 MSPT in the same process." hidden>F1 在 96 口井中一次性投放 1,536 只苦力怕。640 刻均值包含收集结束后的空闲时间。本轮两端各收集 1,525 件物品。另在同一进程复测五轮，Fabric + Lithium 从 3.630 降到 0.637 MSPT。</p>
+    <p class="note" id="segments" data-en="Earlier single runs. W1 covers 1,000 ticks. A, B and C split a separate 3,000-tick run into thirds." hidden>世吞沿用此前的单轮结果。W1 是独立的 1,000 刻测试，A、B、C 是另一次连续 3,000 刻测试的三个分段。</p>
+    <p class="note" id="collection-note" data-en="F1 drops 1,536 creepers into 96 shafts in one wave. The 640-tick window includes quiet ticks after collection. Both servers collected the same number of items each round. Fabric + Lithium averaged 2.844 MSPT in round 1 and 0.656 across rounds 4 and 5." hidden>F1 在 96 口井中一次性投放 1,536 只苦力怕。640 刻包含收集完成后的空闲时间。两端每轮收集量均一致。Fabric + Lithium 首轮为 2.844 MSPT，后两轮平均为 0.656 MSPT。</p>
     <div id="chart"></div>
-    <p class="note" data-en="Minecraft Java 26.1 on both sides. TUFF v0.1.0-alpha.2 vs. Fabric Loader 0.20.1 with Lithium 0.24.7 on a Core i9-13980HX (WSL2). One timed run per scenario. JVM warm-up and test order may affect the results.">两端均为 Minecraft Java 版 26.1。TUFF v0.1.0-alpha.2 对比 Fabric Loader 0.20.1 + Lithium 0.24.7。测试平台为 Core i9-13980HX（WSL2），每场景各计时一轮，JVM 预热程度与测试顺序可能影响结果。</p>
+    <p class="note" data-en="Minecraft Java 26.1 on both sides. TUFF v0.1.0-alpha.2 and Fabric Loader 0.20.1 with Lithium 0.24.7 on a Core i9-13980HX (WSL2). Except for the world eater, each scenario ran five times in the same process per server. Bars show the mean of rounds 4 and 5.">两端均为 Minecraft Java 版 26.1。TUFF v0.1.0-alpha.2 对比 Fabric Loader 0.20.1 + Lithium 0.24.7，测试平台为 Core i9-13980HX（WSL2）。除世吞外，两端各自在同一进程内连续运行每个场景 5 轮，图中取第 4、5 轮的均值。</p>
     <a href="https://github.com/Melationin/TuffMC/blob/main/docs/benchmark.md" class="more"><span data-en="Methodology and data">测试方法与原始数据</span><svg aria-hidden="true"><use href="#out"/></svg></a>
   </section>
 </main>
