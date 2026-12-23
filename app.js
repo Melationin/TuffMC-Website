@@ -31,6 +31,7 @@
       return '<article class="sample"><h3>' + t(zh,en) + '<small>' + key + ' · ' + ticks + t(' 刻',' ticks') +
         '</small></h3><div class="bars">' + bar(tuff,'TUFF') + bar(fabric,'Fabric + Lithium') + '</div></article>';
     }).join('');
+    $('#collection-note').hidden = !keys.includes('F1');
     $('#segments').hidden = keys[0] !== 'W1';
   }
   function benchmarks() {
