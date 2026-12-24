@@ -14,7 +14,7 @@
     ['实体与乘载','Entities','E1 E2 E2T0 E2T4 E3'],
     ['物品收集','Collection','F1 F3 F4 F5 E5'],
     ['世吞','World eater','W1-3k W1-A W1-B W1-C'],
-    ['空载与漏斗','Idle & hoppers','idle E4']
+    ['空载与漏斗','Idle & hoppers','idle E4 E4c']
   ];
 
   const engines = ['TUFF','Fabric + Lithium','Horizon'];
@@ -82,6 +82,7 @@
         '</small></span><span class="bars">' + bars + '</span></summary>' +
         measurements(key,runs) + '</details>';
     }).join('');
+    $('#parked-note').hidden = !keys.includes('E4c');
     $('#collection-note').hidden = !keys.includes('F1');
     $('#segments').hidden = !eater;
     $('#rounds').hidden = eater;

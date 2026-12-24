@@ -8,8 +8,8 @@
   <meta name="theme-color" content="#fafbf8">
   <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css?v=6">
-  <script defer src="data/ticklab.js?v=6"></script>
-  <script defer src="app.js?v=6"></script>
+  <script defer src="data/ticklab.js?v=7"></script>
+  <script defer src="app.js?v=7"></script>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -87,6 +87,7 @@
     <p data-en="Average milliseconds per tick (MSPT). Shorter bars are faster. Select a row to see the measurements.">平均每刻耗时（MSPT），柱越短越好。点击场景可展开测量明细。</p>
     <div class="bench-tabs" id="categories"></div>
     <div class="legend"><strong>TUFF <small>26.1 · Alpha 2</small></strong><strong>Fabric + Lithium <small>26.1 · 0.24.7</small></strong><strong>Horizon <small>26.4.1 · 4d72ee1</small></strong><span>ms / tick</span></div>
+    <p class="hint" id="parked-note" hidden data-en="E4c adds 512 stationary empty chest minecarts above 8,192 enabled hoppers. All parking positions were checked before and after each run.">E4c 在 8,192 个启用的空漏斗上方停放 512 辆空箱子矿车，每轮前后均核对全部停靠位置。</p>
     <p class="hint" id="rounds" data-en="Each row has its own scale. Five runs per scenario in the same process. Bars show the mean of runs 4 and 5. Horizon uses a different Minecraft version.">每行独立缩放。每个场景在同一进程内连续跑 5 轮，图中取第 4、5 轮均值。Horizon 的游戏版本与另外两端不同。</p>
     <p class="hint" id="segments" data-en="800 × 800 world eater · One continuous 3,000-tick run per server, plotted on a shared scale. Expand the overall row for the three segments or a segment for entity counts every 250 ticks." hidden>800 × 800 世吞，三端各连续跑一次 3,000 刻，四行共用同一量程。展开全程可对照三个千刻窗口，展开分段可查看每 250 刻的实体计数。</p>
     <p class="hint" id="collection-note" data-en="F1 drops 1,536 creepers into 96 shafts in one wave. All three servers collected the same number of items each round. The 640 ticks include idle time after collection." hidden>F1 在 96 口井一次投放 1,536 只苦力怕。三端每轮收集量均一致，640 刻包含收集完成后的空闲时间。</p>
