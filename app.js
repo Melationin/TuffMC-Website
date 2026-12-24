@@ -17,22 +17,50 @@
     ['空载与漏斗','Idle & hoppers','idle E4']
   ];
 
+  const engines = ['TUFF','Fabric + Lithium','Horizon'];
+  const ms = value => value.toFixed(3);
+  const mean = runs => runs.length === 1 ? runs[0] : (runs[3] + runs[4]) / 2;
+
+  function measurements(key, runs) {
+    const single = runs[0].length === 1;
+    const headers = single ? ['MSPT'] : [
+      ...[1,2,3,4,5].map(n => t('第 ' + n + ' 轮','Run ' + n)),
+      t('后两轮均值','Mean 4–5')
+    ];
+    const rows = runs.map((values,i) => {
+      const cells = single ? values : [...values,mean(values)];
+      return '<tr><th scope="row">' + engines[i] + '</th>' +
+        cells.map(v => '<td>' + ms(v) + '</td>').join('') + '</tr>';
+    });
+    return '<div class="measurements"><div class="scroll-table" tabindex="0" role="region" aria-label="' +
+      key + ' MSPT"><table><thead><tr><th scope="col">' + t('服务端','Server') + '</th>' +
+      headers.map(h => '<th scope="col">' + h + '</th>').join('') +
+      '</tr></thead><tbody>' + rows.join('') + '</tbody></table></div></div>';
+  }
+
   function showSamples(index) {
+    const opened = new Set(all('#chart details[open]').map(row => row.dataset.key));
     activeCategory = index;
     all('#categories button').forEach((button,i) => button.setAttribute('aria-pressed',String(index === i)));
     const keys = categories[index][2].split(' ');
-    const max = Math.max(...keys.flatMap(key => window.tickLab[key].slice(3)));
+    const eater = keys.includes('W1-3k');
     $('#chart').innerHTML = keys.map(key => {
-      const [zh,en,ticks,tuff,fabric] = window.tickLab[key];
-      function bar(value,engine) {
-        return '<div class="bar" aria-label="' + engine + ' ' + value.toFixed(3) + ' ms">' +
-          '<i style="--width:' + value/max + '"></i>' + value.toFixed(3) + '</div>';
-      }
-      return '<article class="sample"><h3>' + t(zh,en) + '<small>' + key + ' · ' + ticks + t(' 刻',' ticks') +
-        '</small></h3><div class="bars">' + bar(tuff,'TUFF') + bar(fabric,'Fabric + Lithium') + '</div></article>';
+      const [zh,en,ticks,...runs] = window.tickLab[key];
+      const values = runs.map(mean);
+      const max = Math.max(...values);
+      const bars = values.map((value,i) =>
+        '<span class="bar" aria-label="' + engines[i] + ' ' + ms(value) + ' ms">' +
+        '<i style="--width:' + value/max + '"></i>' + ms(value) + '</span>').join('');
+      return '<details data-key="' + key + '"' + (opened.has(key) ? ' open' : '') + '>' +
+        '<summary class="sample"><span class="sample-title">' + t(zh,en) +
+        '<small>' + key + ' · ' + ticks.toLocaleString('en-US') + t(' 刻',' ticks') +
+        '</small></span><span class="bars">' + bars + '</span></summary>' +
+        measurements(key,runs) + '</details>';
     }).join('');
     $('#collection-note').hidden = !keys.includes('F1');
-    $('#segments').hidden = keys[0] !== 'W1';
+    $('#segments').hidden = !eater;
+    $('#rounds').hidden = eater;
+    $('#hor-key').hidden = eater;
   }
   function benchmarks() {
     $('#categories').replaceChildren(...categories.map(([zh,en],i) => {

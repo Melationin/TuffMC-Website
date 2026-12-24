@@ -105,13 +105,29 @@ footer a { gap: 6px }
 .legend strong::before { content:""; width: 10px; height: 10px; border-radius: 3px }
 .legend strong:first-child::before,.bar:first-child i { background: #199667 }
 .legend strong:nth-child(2)::before,.bar:nth-child(2) i { background: #93a3b3 }
-.sample { padding: 19px 0; border-block-start: 1px solid var(--line); gap: 6% }
-.sample h3 { width: 26%; font-size: 16px; font-weight: 600 }
+.legend strong:nth-child(3)::before,.bar:nth-child(3) i { background: #7960c7 }
+.sample { position: relative; padding: 17px 35px 17px 0; gap: 5%; border-top: 1px solid var(--line); cursor: pointer; list-style: none }
+.sample::-webkit-details-marker { display: none }
+.sample:focus-visible,.scroll-table:focus-visible { outline: 2px solid var(--green); outline-offset: 3px }
+.sample::after { content: ""; position: absolute; right: 7px; top: calc(50% - 6px); width: 8px; height: 8px; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg) }
+details[open] .sample::after { transform: rotate(225deg); margin-top: 4px }
+.sample:is(:hover,:focus-visible) .sample-title,details[open] .sample-title { color: var(--green) }
+.sample-title { width: 26%; font-size: 16px; font-weight: 600 }
 .sample small { display: block; margin-top: 4px }
-.bars { flex: 1 }
-.bar { gap: 12px; font: 14px/1.6 var(--mono) }
-.bar i { display: block; width: calc((100% - 66px) * var(--width)); min-width: 1px; height: 11px; border-radius: 0 3px 3px 0 }
+.bars { flex: 1; min-width: 0; display: block }
+.bar { gap: 12px; font: 14px/1.45 var(--mono) }
+.bar i { display: block; width: calc((100% - 78px) * var(--width)); height: 10px; border-radius: 0 3px 3px 0 }
 .bar + .bar { margin-top: 4px }
+.measurements { padding: 0 0 20px }
+.scroll-table { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: #fff }
+.scroll-table table { width: 100%; border-collapse: collapse; white-space: nowrap; text-align: right; font: 14px var(--mono) }
+.scroll-table :is(td,th) { padding: 12px 14px }
+.scroll-table th { font: 600 13px var(--sans) }
+.scroll-table th:first-child { text-align: left; position: sticky; left: 0; background: #fff }
+.scroll-table thead th { background: #f0f4ef; color: var(--muted) }
+.scroll-table tbody tr { border-top: 1px solid #eef1ed }
+.scroll-table td:last-child { font-weight: 700; color: var(--ink); background: #f5f8f4 }
+.bench .hint { margin: 0 0 16px; color: var(--muted); font-size: 14px }
 .bench .note { font-size: 14px; padding-top: 22px; border-top: 1px solid var(--line); margin-top: 0 }
 @media (max-width: 1080px) {
   .wrap { width: 89% }
@@ -161,8 +177,11 @@ footer a { gap: 6px }
   pre { padding-block: 30px }
   code { font-size: 14px }
   footer { font-size: 12px; flex-wrap: wrap }
-  .sample { display: block; padding-block: 14px }
-  .sample h3 { width: 100%; display: flex; align-items: baseline; justify-content: space-between; gap: 9px; margin-bottom: 8px; font-size: 15px }
+  .sample { display: block; padding: 14px 0 }
+  .sample::after { top: 20px; right: 4px }
+  .sample-title { padding-right: 26px }
+  .scroll-table :is(td,th) { padding: 9px 8px }
+  .sample-title { width: 100%; display: flex; align-items: baseline; justify-content: space-between; gap: 9px; margin-bottom: 8px; font-size: 15px }
   .sample small { font-size: 12px; white-space: nowrap }
   .bench-tabs { margin: 22px 0; gap: 6px }
   .bench-tabs button { padding: 6px 10px; font-size: 13px }
