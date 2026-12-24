@@ -196,3 +196,13 @@ details[open] .sample::after { transform: rotate(225deg); margin-top: 4px }
 }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth } }
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after { transition: none !important; animation: none !important } }
+
+.compact { display: none }
+@media (max-width: 720px) {
+  .wide { display: none }
+  .compact { display: block }
+  .compact :is(th,td) { padding: 10px 4px; font-size: clamp(11px,3.1vw,13px) }
+  .compact td:last-child { background: transparent; font-weight: 400 }
+  .compact tbody tr:last-child { background: #eef5ef; font-weight: bold }
+  .compact tbody tr:last-child th,.compact tbody tr:last-child td { background: inherit; font-weight: 700 }
+}

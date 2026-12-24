@@ -13,7 +13,7 @@
     ['发射与投掷','Dispensers','D1 D1s D2 D2s D3 D3s D4 D4s D4c D4cs D5 D5s'],
     ['实体与乘载','Entities','E1 E2 E2T0 E2T4 E3'],
     ['物品收集','Collection','F1 F3 F4 F5 E5'],
-    ['世吞','World eater','W1 W1-3k W1-A W1-B W1-C'],
+    ['世吞','World eater','W1-3k W1-A W1-B W1-C'],
     ['空载与漏斗','Idle & hoppers','idle E4']
   ];
 
@@ -21,18 +21,42 @@
   const ms = value => value.toFixed(3);
   const mean = runs => runs.length === 1 ? runs[0] : (runs[3] + runs[4]) / 2;
 
+  function checkTable(key) {
+    const start = ['W1-A','W1-B','W1-C'].indexOf(key) * 1000;
+    const rows = window.eaterChecks.filter(([tick]) => tick >= start && tick <= start + 1000);
+    const labels = [t('刻数','Tick'), t('已点燃 TNT','Primed TNT'), t('矿车','Minecarts'), t('实体总数','Entities')];
+    return '<div class="measurements"><p class="hint">' +
+      t('三端在以下检查点的数量一致。TNT 为当时仍存在的实体数。','All three servers matched at these checkpoints. TNT counts refer to live entities.') +
+      '</p><div class="scroll-table" tabindex="0" role="region" aria-label="' + key + '">' +
+      '<table><thead><tr>' + labels.map(h => '<th scope="col">' + h + '</th>').join('') +
+      '</tr></thead><tbody>' + rows.map(([tick,...counts]) => '<tr><th scope="row">' + tick +
+      '</th>' + counts.map(n => '<td>' + n + '</td>').join('') + '</tr>').join('') +
+      '</tbody></table></div></div>';
+  }
+
   function measurements(key, runs) {
-    const single = runs[0].length === 1;
-    const headers = single ? ['MSPT'] : [
+    const single = key === 'W1-3k';
+    if (!single && key.startsWith('W1-')) return checkTable(key);
+    const headers = single ? ['0–1,000','1,000–2,000','2,000–3,000',t('全程均值','Overall')] : [
       ...[1,2,3,4,5].map(n => t('第 ' + n + ' 轮','Run ' + n)),
       t('后两轮均值','Mean 4–5')
     ];
-    const rows = runs.map((values,i) => {
-      const cells = single ? values : [...values,mean(values)];
+    const matrix = runs.map((values,i) => single
+        ? [...['W1-A','W1-B','W1-C'].map(k => window.tickLab[k][3+i][0]),values[0]]
+        : [...values,mean(values)]);
+    const rows = matrix.map((cells,i) => {
       return '<tr><th scope="row">' + engines[i] + '</th>' +
         cells.map(v => '<td>' + ms(v) + '</td>').join('') + '</tr>';
     });
-    return '<div class="measurements"><div class="scroll-table" tabindex="0" role="region" aria-label="' +
+    const compactHeaders = [t(single ? '刻数' : '轮次', single ? 'Ticks' : 'Run'),'TUFF',t('Fabric + 锂','Fabric + Li'),'Horizon'];
+    const compactRows = headers.map((label,i) => {
+      const cells = matrix.map(row => '<td>' + ms(row[i]) + '</td>');
+      return '<tr><th scope="row">' + label + '</th>' + cells.join('') + '</tr>';
+    });
+    const compact = '<div class="scroll-table compact"><table><thead><tr>' +
+      compactHeaders.map(h => '<th scope="col">' + h + '</th>').join('') +
+      '</tr></thead><tbody>' + compactRows.join('') + '</tbody></table></div>';
+    return '<div class="measurements">' + compact + '<div class="scroll-table wide" tabindex="0" role="region" aria-label="' +
       key + ' MSPT"><table><thead><tr><th scope="col">' + t('服务端','Server') + '</th>' +
       headers.map(h => '<th scope="col">' + h + '</th>').join('') +
       '</tr></thead><tbody>' + rows.join('') + '</tbody></table></div></div>';
@@ -44,10 +68,11 @@
     all('#categories button').forEach((button,i) => button.setAttribute('aria-pressed',String(index === i)));
     const keys = categories[index][2].split(' ');
     const eater = keys.includes('W1-3k');
+    const commonMax = eater ? Math.max(...keys.flatMap(k => window.tickLab[k].slice(3).map(mean))) : null;
     $('#chart').innerHTML = keys.map(key => {
       const [zh,en,ticks,...runs] = window.tickLab[key];
       const values = runs.map(mean);
-      const max = Math.max(...values);
+      const max = commonMax ?? Math.max(...values);
       const bars = values.map((value,i) =>
         '<span class="bar" aria-label="' + engines[i] + ' ' + ms(value) + ' ms">' +
         '<i style="--width:' + value/max + '"></i>' + ms(value) + '</span>').join('');
@@ -60,13 +85,17 @@
     $('#collection-note').hidden = !keys.includes('F1');
     $('#segments').hidden = !eater;
     $('#rounds').hidden = eater;
-    $('#hor-key').hidden = eater;
+    $('#eater-download').hidden = !eater;
   }
   function benchmarks() {
     $('#categories').replaceChildren(...categories.map(([zh,en],i) => {
       const b = document.createElement('button');
       b.textContent = t(zh,en);
-      b.onclick = () => showSamples(i);
+      b.onclick = () => {
+        showSamples(i);
+        const hash = categories[i][2].startsWith('W1-3k') ? '#world-eater' : '#benchmarks';
+        if (location.hash !== hash) history.replaceState(null,'',hash);
+      };
       return b;
     }));
     showSamples(activeCategory);
@@ -125,7 +154,8 @@
 
   function route(scroll=true) {
     const hash = location.hash.slice(1);
-    const page = hash === 'compare' ? 'benchmarks' : pages.includes(hash) ? hash : 'home';
+    if (hash === 'world-eater') activeCategory = categories.findIndex(c => c[2].startsWith('W1-3k'));
+    const page = hash === 'compare' || hash === 'world-eater' ? 'benchmarks' : pages.includes(hash) ? hash : 'home';
     const title = {home:t('高性能 Minecraft 逻辑模拟器','High-performance Minecraft logic simulator'),
       benchmarks:t('性能基准','Benchmarks')};
     document.title = 'TUFF · ' + title[page];
