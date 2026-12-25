@@ -7,9 +7,10 @@
   <meta name="description" content="TUFF 是为 Minecraft Java 版 26.1 打造的高性能 C++20 逻辑模拟器，支持离线逐刻模拟，也可作为原版向服务端运行。">
   <meta name="theme-color" content="#fafbf8">
   <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="styles.css?v=7">
   <script defer src="data/ticklab.js?v=8"></script>
-  <script defer src="app.js?v=7"></script>
+  <script defer src="data/pig-farm.js?v=1"></script>
+  <script defer src="app.js?v=8"></script>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -84,20 +85,38 @@
   <section class="wrap bench" id="benchmarks" hidden>
     <div class="eyebrow">TICKLAB</div>
     <h2 data-en="Simulation benchmarks">模拟性能基准</h2>
-    <p data-en="Average milliseconds per tick (MSPT). Shorter bars are faster. Select a row to see the measurements.">平均每刻耗时（MSPT），柱越短越好。点击场景可展开测量明细。</p>
+    <p data-en="Average milliseconds per tick (MSPT). Shorter bars are faster.">平均每刻耗时（MSPT），柱越短越好。</p>
     <div class="bench-tabs" id="categories"></div>
-    <div class="legend"><strong>TUFF <small>26.1 · 69beb74</small></strong><strong>Fabric + Lithium <small>26.1 · 0.24.7</small></strong><strong>Horizon <small>26.4.1 · 4d72ee1</small></strong><span>ms / tick</span></div>
-    <p class="hint" id="parked-note" hidden data-en="E4c adds 512 stationary empty chest minecarts above 8,192 enabled hoppers. All parking positions were checked before and after each run.">E4c 在 8,192 个启用的空漏斗上方停放 512 辆空箱子矿车，每轮前后均核对全部停靠位置。</p>
-    <p class="hint" id="rounds" data-en="Each row has its own scale. Five runs per scenario in the same process. Bars show the mean of runs 4 and 5. Horizon uses a different Minecraft version.">每行独立缩放。每个场景在同一进程内连续跑 5 轮，图中取第 4、5 轮均值。Horizon 的游戏版本与另外两端不同。</p>
-    <p class="hint" id="segments" data-en="800 × 800 world eater · One continuous 3,000-tick run per server, plotted on a shared scale. Expand the overall row for the three segments or a segment for entity counts every 250 ticks." hidden>800 × 800 世吞，三端各连续跑一次 3,000 刻，四行共用同一量程。展开全程可对照三个千刻窗口，展开分段可查看每 250 刻的实体计数。</p>
-    <p class="hint" id="collection-note" data-en="F1 drops 1,536 creepers into 96 shafts in one wave. All three servers collected the same number of items each round. The 640 ticks include idle time after collection." hidden>F1 在 96 口井一次投放 1,536 只苦力怕。三端每轮收集量均一致，640 刻包含收集完成后的空闲时间。</p>
-    <div id="chart"></div>
-    <p class="note" data-en="Core i9-13980HX · WSL2. TUFF main (69beb74) and Fabric Loader 0.20.1 with Lithium 0.24.7 run Minecraft 26.1. Horizon Nightly 4d72ee1 runs 26.4.1. TUFF was retested separately on the same machine. Downloads remain at Alpha 2.">Core i9-13980HX · WSL2。TUFF 主分支 69beb74 和 Fabric Loader 0.20.1 + Lithium 0.24.7 基于 Minecraft 26.1，Horizon Nightly 4d72ee1 基于 26.4.1。TUFF 在同机单独复测，下载版仍为 Alpha 2。</p>
-    <div id="eater-download" hidden>
-      <p class="hint" data-en="All 2,916 chunks were loaded. The 39 entity counts matched on all servers. Travel distance and terrain changes were not compared.">2,916 个区块均确认加载，三端 39 项计数一致。未核对整机推进距离和地形变化。</p>
-      <a class="more" href="data/world-eater.csv?v=69beb74" download data-en="Download timing data (CSV)">下载世吞计时数据（CSV）</a>
+    <section id="farm" hidden>
+      <h3 data-en="F8 · Six-layer cross-dimensional piglin farm">F8 · 六层双维度猪人塔</h3>
+      <p data-en="The Nether sends 180 zombified piglins per tick through six portals in rotation. In the Overworld, a data pack applies Looting III player damage. The only player stands over 128 blocks away. Despawning is natural, with no instant removal mod.">下界每刻召唤 180 只僵尸猪灵，轮流送入六层传送门。主世界用数据包模拟抢夺 III 玩家攻击，掉落物进入收集系统。唯一玩家距出口超过 128 格，依靠自然消失机制清理尸体。</p>
+      <p class="hint" data-en="Core i9-13980HX · WSL2 · 120 warm-up ticks, then one 600-tick run per server. All bars use the same scale.">Core i9-13980HX · WSL2 · 各端预热 120 刻，连续计时 600 刻，各测一轮。四条柱共用同一量程。</p>
+      <div id="farm-bars"></div>
+      <p class="hint" data-en="All 720 batches passed the portal checks, covering 129,600 piglins including warm-up. Versions and final states differ. Horizon retained 8,401 XP orbs, 509 hopper minecarts and 160 primed TNT. The other three ended with 0, 510 and 140 respectively.">含预热共 129,600 只猪灵，720 批传送门检查均通过。游戏版本和终态有差异。Horizon 最后有 8,401 个经验球、509 辆漏斗矿车和 160 个已点燃的 TNT，其余三端分别为 0、510 和 140。</p>
+      <details>
+        <summary class="sample"><span class="sample-title" data-en="Average MSPT per 120 ticks">每 120 刻的平均 MSPT</span></summary>
+        <div class="measurements"><div class="scroll-table" id="farm-table" tabindex="0" role="region" aria-label="F8 MSPT"></div></div>
+      </details>
+      <p class="note" data-en="All four runs used the same imported layout, including a 2-tick fire charge delay and 925 extra blocks copied during import. These are single runs, with no per-tick latency samples.">四端使用同一份导入模板，火焰弹延迟 2 刻，保留导入时额外复制的 925 个方块。数据来自单轮实测，未采集逐刻耗时。</p>
+      <div class="farm-links">
+        <a class="more" href="data/f8-runs.csv" download data-en="Timing and final state (CSV)">计时与终态（CSV）</a>
+        <a class="more" href="data/f8-segments.csv" download data-en="12-tick intervals (CSV)">每 12 刻分段（CSV）</a>
+      </div>
+    </section>
+    <div id="standard">
+      <div class="legend"><strong>TUFF <small>26.1 · 69beb74</small></strong><strong>Fabric + Lithium <small>26.1 · 0.24.7</small></strong><strong>Horizon <small>26.4.1 · 4d72ee1</small></strong><span>ms / tick</span></div>
+      <p class="hint" id="parked-note" hidden data-en="E4c adds 512 stationary empty chest minecarts above 8,192 enabled hoppers. All parking positions were checked before and after each run.">E4c 在 8,192 个启用的空漏斗上方停放 512 辆空箱子矿车，每轮前后均核对全部停靠位置。</p>
+      <p class="hint" id="rounds" data-en="Each row has its own scale. Five runs per scenario in the same process. Bars show the mean of runs 4 and 5. Horizon uses a different Minecraft version.">每行独立缩放。每个场景在同一进程内连续跑 5 轮，图中取第 4、5 轮均值。Horizon 的游戏版本与另外两端不同。</p>
+      <p class="hint" id="segments" data-en="800 × 800 world eater · One continuous 3,000-tick run per server, plotted on a shared scale. Expand the overall row for the three segments or a segment for entity counts every 250 ticks." hidden>800 × 800 世吞，三端各连续跑一次 3,000 刻，四行共用同一量程。展开全程可对照三个千刻窗口，展开分段可查看每 250 刻的实体计数。</p>
+      <p class="hint" id="collection-note" data-en="F1 drops 1,536 creepers into 96 shafts in one wave. All three servers collected the same number of items each round. The 640 ticks include idle time after collection." hidden>F1 在 96 口井一次投放 1,536 只苦力怕。三端每轮收集量均一致，640 刻包含收集完成后的空闲时间。</p>
+      <div id="chart"></div>
+      <p class="note" data-en="Core i9-13980HX · WSL2. TUFF main (69beb74) and Fabric Loader 0.20.1 with Lithium 0.24.7 run Minecraft 26.1. Horizon Nightly 4d72ee1 runs 26.4.1. TUFF was retested separately on the same machine. Downloads remain at Alpha 2.">Core i9-13980HX · WSL2。TUFF 主分支 69beb74 和 Fabric Loader 0.20.1 + Lithium 0.24.7 基于 Minecraft 26.1，Horizon Nightly 4d72ee1 基于 26.4.1。TUFF 在同机单独复测，下载版仍为 Alpha 2。</p>
+      <div id="eater-download" hidden>
+        <p class="hint" data-en="All 2,916 chunks were loaded. The 39 entity counts matched on all servers. Travel distance and terrain changes were not compared.">2,916 个区块均确认加载，三端 39 项计数一致。未核对整机推进距离和地形变化。</p>
+        <a class="more" href="data/world-eater.csv?v=69beb74" download data-en="Download timing data (CSV)">下载世吞计时数据（CSV）</a>
+      </div>
     </div>
-    <a href="https://github.com/Melationin/TuffMC/blob/main/docs/benchmark.md" class="more"><span data-en="TUFF and Fabric test details">TUFF 与 Fabric 测试说明</span><svg aria-hidden="true"><use href="#out"/></svg></a>
+    <a href="https://github.com/Melationin/TuffMC/blob/main/docs/benchmark.md" class="more"><span data-en="Benchmark methods and data">测试方法与数据</span><svg aria-hidden="true"><use href="#out"/></svg></a>
   </section>
 </main>
 <footer class="wrap"><span>TUFF · Minecraft Java Edition 26.1</span><a href="https://github.com/Melationin/TuffMC/issues"><span data-en="Report an issue">反馈问题</span><svg aria-hidden="true"><use href="#out"/></svg></a></footer>

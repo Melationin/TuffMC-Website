@@ -13,7 +13,8 @@
     ['发射与投掷','Dispensers','D1 D1s D2 D2s D3 D3s D4 D4s D4c D4cs D5 D5s'],
     ['实体与乘载','Entities','E1 E2 E2T0 E2T4 E3'],
     ['物品收集','Collection','F1 F3 F4 F5 E5'],
-    ['世吞','World eater','W1-3k W1-A W1-B W1-C'],
+    ['世吞','World eater','W1-3k W1-A W1-B W1-C','world-eater'],
+    ['六层猪人塔','Piglin farm','F8','pig-farm'],
     ['空载与漏斗','Idle & hoppers','idle E4 E4c']
   ];
 
@@ -62,10 +63,29 @@
       '</tr></thead><tbody>' + rows.join('') + '</tbody></table></div></div>';
   }
 
+  function showFarm() {
+    const rows = window.pigFarm;
+    const max = Math.max(...rows.map(row => row.mspt));
+    $('#farm-bars').innerHTML = rows.map(row =>
+      '<div class="farm-row"><strong>' + row.name + '<small>' + row.version + ' · ' + row.build +
+      '</small></strong><span><i style="width:' + (100 * row.mspt / max) + '%;background:' +
+      row.color + '"></i></span><b>' + row.mspt.toFixed(2) + ' ms</b></div>').join('');
+    const headings = [t('服务端','Server'),'1–120','121–240','241–360','361–480','481–600'];
+    $('#farm-table').innerHTML = '<table><thead><tr>' +
+      headings.map(label => '<th scope="col">' + label + '</th>').join('') +
+      '</tr></thead><tbody>' + rows.map(row => '<tr><th scope="row">' + row.name + '</th>' +
+        row.segments.map(value => '<td>' + value.toFixed(2) + '</td>').join('') +
+        '</tr>').join('') + '</tbody></table>';
+  }
+
   function showSamples(index) {
     const opened = new Set(all('#chart details[open]').map(row => row.dataset.key));
     activeCategory = index;
     all('#categories button').forEach((button,i) => button.setAttribute('aria-pressed',String(index === i)));
+    const farm = categories[index][2] === 'F8';
+    $('#farm').hidden = !farm;
+    $('#standard').hidden = farm;
+    if (farm) return showFarm();
     const keys = categories[index][2].split(' ');
     const eater = keys.includes('W1-3k');
     const commonMax = eater ? Math.max(...keys.flatMap(k => window.tickLab[k].slice(3).map(mean))) : null;
@@ -94,7 +114,7 @@
       b.textContent = t(zh,en);
       b.onclick = () => {
         showSamples(i);
-        const hash = categories[i][2].startsWith('W1-3k') ? '#world-eater' : '#benchmarks';
+        const hash = '#' + (categories[i][3] || 'benchmarks');
         if (location.hash !== hash) history.replaceState(null,'',hash);
       };
       return b;
@@ -155,8 +175,10 @@
 
   function route(scroll=true) {
     const hash = location.hash.slice(1);
-    if (hash === 'world-eater') activeCategory = categories.findIndex(c => c[2].startsWith('W1-3k'));
-    const page = hash === 'compare' || hash === 'world-eater' ? 'benchmarks' : pages.includes(hash) ? hash : 'home';
+    const scenario = categories.findIndex(category => category[3] === hash);
+    if (scenario >= 0) activeCategory = scenario;
+    else if (categories[activeCategory][3]) activeCategory = 0;
+    const page = hash === 'compare' || scenario >= 0 ? 'benchmarks' : pages.includes(hash) ? hash : 'home';
     const title = {home:t('高性能 Minecraft 逻辑模拟器','High-performance Minecraft logic simulator'),
       benchmarks:t('性能基准','Benchmarks')};
     document.title = 'TUFF · ' + title[page];

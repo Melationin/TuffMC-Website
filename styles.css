@@ -129,6 +129,21 @@ details[open] .sample::after { transform: rotate(225deg); margin-top: 4px }
 .scroll-table td:last-child { font-weight: 700; color: var(--ink); background: #f5f8f4 }
 .bench .hint { margin: 0 0 16px; color: var(--muted); font-size: 14px }
 .bench .note { font-size: 14px; padding-top: 22px; border-top: 1px solid var(--line); margin-top: 0 }
+#farm-bars { border-top: 1px solid var(--line); margin: 22px 0 }
+.farm-row { display: grid; grid-template-columns: 180px 1fr 88px; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line) }
+.farm-row small { display: block; color: var(--muted); font: 13px/1.6 var(--mono) }
+.farm-row span,.farm-row i { display: block; height: 12px; border-radius: 0 3px 3px 0 }
+.farm-row span { background: #edf1ec }
+.farm-row b { font: 600 15px var(--mono); text-align: right }
+#farm .sample-title { width: auto }
+#farm-table td:last-child { background: transparent; font-weight: 400 }
+.farm-links { display: flex; gap: 8px 20px; flex-wrap: wrap; margin-bottom: 12px }
+@media (max-width: 710px) {
+  .farm-row { grid-template-columns: 1fr auto; gap: 8px }
+  .farm-row span { grid-row: 2; grid-column: 1 / -1 }
+  .farm-row b { font-size: 14px }
+  #farm-table :is(td,th) { padding: 10px 8px }
+}
 @media (max-width: 1080px) {
   .wrap { width: 89% }
   .features article { padding-inline: 7%; gap: 12px }
